@@ -475,6 +475,7 @@
     <button class="menu-item" onclick="menuGo('faq')">FAQs</button>
     <button class="menu-item" onclick="menuGo('submit')">Submit a Question</button>
     <button class="menu-item" onclick="window.open('https://www.auravibin.com','_blank')">Work With Aura</button>
+    <button class="menu-item" onclick="window.open('https://www.paypal.me/auravibin','_blank')">Support Solstere ☕</button>
     <button class="menu-item" onclick="menuGo('install')">Add to Home Screen</button>
     <div class="menu-divider"></div>
     <div class="menu-legal" style="width:100%;display:flex;flex-direction:column;align-items:flex-end;">
@@ -1798,6 +1799,12 @@
     <div class="msg" id="adm-msg"></div>
   </div>
   <div id="admin-panel" style="display:none;">
+    <div class="card" style="margin-bottom:1rem;">
+      <strong style="font-size:14px;">Publish content updates</strong>
+      <p style="font-size:12.5px;color:var(--text-muted);font-weight:300;margin:0.4rem 0 0.7rem;line-height:1.5;">After you add or change calendar data, quotes, or glossary terms, tap this so everyone gets the new content on their next open. (The app caches content on each device to stay fast at scale.)</p>
+      <button class="btn btn-sm" onclick="publishUpdates()">Publish updates to everyone</button>
+      <div class="msg" id="publish-msg"></div>
+    </div>
     <div class="admin-stats">
       <div class="stat"><div class="stat-num" id="stat-pending">–</div><div class="stat-label">Pending</div></div>
       <div class="stat"><div class="stat-num" id="stat-approved">–</div><div class="stat-label">Approved</div></div>
@@ -2036,7 +2043,7 @@
 
   <h2 class="subhead">Your rights</h2>
   You may <strong>access, correct, delete</strong>, or <strong>port</strong> your information, and <strong>withdraw consent</strong> at any time. Email <strong>auravibin@icloud.com</strong> and we'll respond within the time your law requires (30 days under Quebec's Law 25; without undue delay under GDPR).<br><br>
-  <strong>Quebec residents (Law 25):</strong> the person responsible for the protection of personal information at Solstere is Fiona Maynard, at auravibin@icloud.com. You may file a complaint with the Commission d'accès à l'information du Québec.<br><br>
+  <strong>Quebec residents (Law 25):</strong> the person responsible for the protection of personal information at Solstere is Fiona Maynard, reachable at auravibin@icloud.com. Your privacy rights in Quebec are overseen by the Commission d'accès à l'information du Québec.<br><br>
   <strong>EU/UK residents (GDPR):</strong> our legal basis is your consent and performance of our service to you. You may complain to your local data protection authority.
 
   <h2 class="subhead">Security</h2>
@@ -2074,7 +2081,7 @@
   Don't attempt to break, overload, hack, or reverse-engineer the service, access other users' data, or use the service to harm others.
 
   <h2 class="subhead">7. Disclaimers</h2>
-  Solstere is provided <strong>"as is"</strong> and <strong>"as available,"</strong> without warranties of any kind. We don't guarantee it will be uninterrupted, error-free, or that astrological content is accurate, complete, or suited to your situation.
+  Solstere is provided <strong>"as is"</strong> and <strong>"as available,"</strong> without warranties of any kind. We don't guarantee it will be uninterrupted, error-free, or that astrological content is accurate, complete, or suited to your situation. <strong>We also can't guarantee that data you save will never be lost, corrupted, or temporarily unavailable, and we are not liable for any such loss.</strong> Please keep your own copy of anything important to you — you can export a backup of your notes at any time from the Notes tab.
 
   <h2 class="subhead">8. Limitation of liability</h2>
   To the fullest extent permitted by law, Aura Vibin (Fiona Maynard) will not be liable for indirect, incidental, or consequential damages arising from your use of Solstere. Our total liability for any claim is limited to what you paid to use the service (for the free app, zero).
@@ -2152,16 +2159,49 @@ let flashSavedOnly = false;
 let flashCurrent = null;
 let flashRevealed = false;
 
+/* ===== Content caching (version-gated) — keeps the DB cool at scale ===== */
+let CONTENT_FRESH = false;   // cached content matches server → skip the big fetches
+let CONTENT_VER = null;
+function cacheGet(k){ try{ const r=localStorage.getItem('sol_c_'+k); return r?JSON.parse(r):null; }catch(e){ return null; } }
+function cachePut(k,d){ try{ localStorage.setItem('sol_c_'+k, JSON.stringify(d)); }catch(e){} }
+function markContentCached(){ try{ if(CONTENT_VER!=null) localStorage.setItem('sol_cv', String(CONTENT_VER)); }catch(e){} }
+async function checkContentVersion(){
+  if(!db) return;
+  try{
+    const { data } = await db.from('app_meta').select('content_version').eq('id',1).maybeSingle();
+    CONTENT_VER = data ? data.content_version : null;
+    const stored = localStorage.getItem('sol_cv');
+    CONTENT_FRESH = (CONTENT_VER!=null && stored!=null && String(stored)===String(CONTENT_VER));
+  }catch(e){ CONTENT_FRESH=false; }
+}
+async function bumpContentVersion(){
+  if(!db) return false;
+  try{
+    const { data } = await db.from('app_meta').select('content_version').eq('id',1).maybeSingle();
+    const next = (data? data.content_version:0) + 1;
+    const { error } = await db.from('app_meta').update({ content_version: next }).eq('id',1);
+    return !error;
+  }catch(e){ return false; }
+}
+async function publishUpdates(){
+  const m = document.getElementById('publish-msg');
+  if(m){ m.className='msg'; m.textContent='Publishing…'; }
+  const ok = await bumpContentVersion();
+  if(m){ m.className = ok?'msg ok':'msg err'; m.textContent = ok ? 'Published ✦ Everyone gets the latest content on their next open.' : 'Could not publish — try again.'; }
+}
+
 async function loadGlossaryFromDB() {
+  if (CONTENT_FRESH) { const c = cacheGet('gloss'); if (c) { applyGloss(c); renderGlossCats(); renderGloss(); return; } }
   try {
     const { data, error } = await db.from('research_glossary').select('term,category,definition').order('sort_key');
-    if (!error && data && data.length) {
-      const have = new Set(data.map(g => g.term.toLowerCase()));
-      const extras = FALLBACK_TERMS.filter(([t]) => !have.has(t.toLowerCase())).map(([term, category, definition]) => ({ term, category, definition }));
-      GLOSSARY = data.concat(extras).sort((a, b) => a.term.localeCompare(b.term));
-    }
+    if (!error && data && data.length) { applyGloss(data); cachePut('gloss', data); markContentCached(); }
   } catch(e) {}
   renderGlossCats(); renderGloss();
+}
+function applyGloss(data){
+  const have = new Set(data.map(g => g.term.toLowerCase()));
+  const extras = FALLBACK_TERMS.filter(([t]) => !have.has(t.toLowerCase())).map(([term, category, definition]) => ({ term, category, definition }));
+  GLOSSARY = data.concat(extras).sort((a, b) => a.term.localeCompare(b.term));
 }
 
 function openMenu(){ document.getElementById('menu-overlay').classList.add('open'); document.getElementById('menu-panel').classList.add('open'); document.body.classList.add('menu-open'); }
@@ -2997,10 +3037,11 @@ function imgDrop(e, targetId) {
 let QUOTE_POOL = [];
 async function loadQuotes() {
   if (!db) return;
+  if (CONTENT_FRESH) { const c = cacheGet('quotes'); if (c) { QUOTE_POOL = c; return; } }
   try {
     const { data } = await db.from('quote_pool').select('*');
-    if (data) QUOTE_POOL = data;
-  } catch(e) { console.warn('quote load failed', e); }
+    if (data) { QUOTE_POOL = data; cachePut('quotes', data); markContentCached(); }
+  } catch(e) { const c = cacheGet('quotes'); if(c) QUOTE_POOL = c; console.warn('quote load failed', e); }
 }
 
 // deterministic hash from a string -> 0..1
@@ -3091,21 +3132,23 @@ function monthKey(d) { return d.getFullYear() + '-' + String(d.getMonth()+1).pad
 
 async function loadGlowContent() {
   if (!db) return;
+  if (CONTENT_FRESH) { const c = cacheGet('glow'); if (c) { applyGlow(c); return; } }
   try {
     const { data: notes } = await db.from('glow_content').select('*');
-    if (notes) {
-      GLOW_NOTES = { today:{}, week:{}, month:{}, year:{} };
-      SKY_DATA = { aspects:[], ingresses:[], moons:[] };
-      notes.forEach(n => {
-        if (n.kind === 'note') { GLOW_NOTES[n.scope] = GLOW_NOTES[n.scope] || {}; GLOW_NOTES[n.scope][n.key] = n.body; }
-        else if (n.kind === 'sky') { (SKY_DATA[n.scope] = SKY_DATA[n.scope] || []).push(n); }
-      });
-      YEAR_ENERGY = (GLOW_NOTES.year && GLOW_NOTES.year[String(new Date().getFullYear())]) || '';
-      SKY_DATA.aspects.sort((a,b)=> (a.key>b.key?1:-1));
-      SKY_DATA.ingresses.sort((a,b)=> (a.key>b.key?1:-1));
-      SKY_DATA.moons.sort((a,b)=> (a.key>b.key?1:-1));
-    }
-  } catch(e) { console.warn('glow content load failed', e); }
+    if (notes) { applyGlow(notes); cachePut('glow', notes); markContentCached(); }
+  } catch(e) { const c = cacheGet('glow'); if(c) applyGlow(c); console.warn('glow content load failed', e); }
+}
+function applyGlow(notes){
+  GLOW_NOTES = { today:{}, week:{}, month:{}, year:{} };
+  SKY_DATA = { aspects:[], ingresses:[], moons:[] };
+  notes.forEach(n => {
+    if (n.kind === 'note') { GLOW_NOTES[n.scope] = GLOW_NOTES[n.scope] || {}; GLOW_NOTES[n.scope][n.key] = n.body; }
+    else if (n.kind === 'sky') { (SKY_DATA[n.scope] = SKY_DATA[n.scope] || []).push(n); }
+  });
+  YEAR_ENERGY = (GLOW_NOTES.year && GLOW_NOTES.year[String(new Date().getFullYear())]) || '';
+  SKY_DATA.aspects.sort((a,b)=> (a.key>b.key?1:-1));
+  SKY_DATA.ingresses.sort((a,b)=> (a.key>b.key?1:-1));
+  SKY_DATA.moons.sort((a,b)=> (a.key>b.key?1:-1));
 }
 
 
@@ -3672,14 +3715,13 @@ function fmtDate(iso) {
 let SKY_EVENTS = {};   // { '2026-08-12': [ {..}, {..} ] }
 async function loadSkyEvents() {
   if (!db) return;
+  if (CONTENT_FRESH) { const c = cacheGet('sky'); if (c) { applySky(c); return; } }
   try {
     const { data } = await db.from('sky_events').select('*');
-    if (data) {
-      SKY_EVENTS = {};
-      data.forEach(e => { (SKY_EVENTS[e.date] = SKY_EVENTS[e.date] || []).push(e); });
-    }
-  } catch(err) { console.warn('sky events load failed', err); }
+    if (data) { applySky(data); cachePut('sky', data); markContentCached(); }
+  } catch(err) { const c = cacheGet('sky'); if(c) applySky(c); console.warn('sky events load failed', err); }
 }
+function applySky(data){ SKY_EVENTS = {}; data.forEach(e => { (SKY_EVENTS[e.date] = SKY_EVENTS[e.date] || []).push(e); }); }
 
 // Render the little event lines inside a calendar day cell
 
@@ -4856,6 +4898,7 @@ function logoTap() {
     document.documentElement.setAttribute('data-theme', 'dark');
     document.querySelector('.theme-toggle').textContent = '☀️';
   }
+  await checkContentVersion();   // decide once: is cached content still current?
   renderGlossCats();
   renderGloss();
   loadGlossaryFromDB();
