@@ -435,6 +435,19 @@
   .menu-socials a { color:var(--text-muted); font-size:10.5px; letter-spacing:0.16em; text-transform:uppercase; text-decoration:none; }
   .menu-socials a:hover { color:var(--accent); }
   body.menu-open { overflow:hidden; }
+  /* Admin compact triage rows */
+  .sub-row { border:1px solid var(--border); border-radius:10px; margin-bottom:0.5rem; overflow:hidden; }
+  .sub-row-head { display:flex; align-items:center; gap:0.5rem; padding:0.55rem 0.7rem; cursor:pointer; }
+  .sub-row-head:hover { background:var(--bg-card); }
+  .sub-row-name { flex:1; font-size:12.5px; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .sub-row-date { font-size:10px; color:var(--text-muted); white-space:nowrap; }
+  .sub-row-status { font-size:9px; letter-spacing:0.1em; text-transform:uppercase; padding:1px 6px; border-radius:6px; border:1px solid var(--border-strong); color:var(--text-muted); white-space:nowrap; }
+  .sub-row-status.pending { color:var(--accent); border-color:var(--accent); }
+  .sub-row-status.approved { color:#2f8f5b; border-color:#2f8f5b; }
+  .sub-row-status.rejected { color:#b4484b; border-color:#b4484b; }
+  .sub-row-caret { font-size:11px; color:var(--text-muted); }
+  .sub-row-quick { display:flex; gap:0.4rem; padding:0 0.7rem 0.55rem; flex-wrap:wrap; }
+  .sub-row-full { padding:0.2rem 0.7rem 0.7rem; border-top:1px solid var(--border); }
   /* Legal / about page typography */
   .legal-body { font-size:14.5px; line-height:1.75; color:var(--text-secondary); font-weight:300; }
   .legal-body h2.subhead { margin-top:1.6rem; }
@@ -1913,6 +1926,10 @@
       <div class="subtab" data-adm="all" onclick="setAdmView('all')">All</div>
     </div>
     <div class="filter-row" id="adm-cats"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:0.3rem 0 0.6rem;">
+      <span id="adm-count" style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-muted);"></span>
+      <button class="btn btn-sm btn-ghost" id="adm-density" onclick="toggleAdmCompact()">Full view</button>
+    </div>
     <div id="pending-list"><p class="empty">Loading...</p></div>
     <h2 class="subhead">Write a Research Note</h2>
     <div class="card">
@@ -4760,16 +4777,12 @@ async function loadAdminData() {
   renderAdminList();
 }
 
-function renderAdminList() {
-  const q = (document.getElementById('adm-search').value || '').toLowerCase();
-  const list = admAll.filter(s =>
-    (admView === 'all' || s.status === admView) &&
-    (admCat === 'All' || s.event_category === admCat) &&
-    ((s.story || '') + (s.placements || '') + (s.event_category || '') + (s.event_other || '') + (s.display_name || '')).toLowerCase().includes(q));
-  document.getElementById('pending-list').innerHTML = list.length ? list.map(s => `
-    <div class="sub-card">
-      <span class="pill"${s.submission_type === 'question' ? ' style="background:var(--diagram-gold);color:#fff;"' : ''}>${s.submission_type === 'question' ? '❓ QUESTION' : esc(s.event_category) + (s.event_other ? ' — ' + esc(s.event_other) : '')}</span>
-      <span class="pill" style="background:transparent;border:1px solid var(--border-strong);color:var(--text-muted);">${esc(s.status)}</span>
+let admCompact = true;
+function toggleAdmCompact(){ admCompact = !admCompact; const b = document.getElementById('adm-density'); if (b) b.textContent = admCompact ? 'Full view' : 'Compact view'; renderAdminList(); }
+function toggleSub(id){ const el = document.getElementById('subfull-' + id); if (el) el.style.display = (el.style.display === 'none') ? 'block' : 'none'; }
+function subHeaderPill(s){ return `<span class="pill"${s.submission_type === 'question' ? ' style="background:var(--diagram-gold);color:#fff;"' : ''}>${s.submission_type === 'question' ? '❓ QUESTION' : esc(s.event_category) + (s.event_other ? ' — ' + esc(s.event_other) : '')}</span>`; }
+function subDetail(s){
+  return `
       <div class="sub-meta">${s.show_name && s.display_name ? esc(s.display_name) + ' (name consented)' : 'Anonymous'}${s.contact_email ? ' · ' + esc(s.contact_email) : ''} · submitted ${new Date(s.created_at).toLocaleString()}</div>
       ${s.event_date ? '<div class="sub-meta">Event date: ' + esc(s.event_date) + (s.event_date_end ? ' through ' + esc(s.event_date_end) : '') + '</div>' : ''}
       ${s.placements ? '<div class="sub-placements">' + esc(s.placements) + '</div>' : ''}
@@ -4780,14 +4793,53 @@ function renderAdminList() {
         <div style="font-size:10.5px;letter-spacing:0.16em;text-transform:uppercase;color:var(--accent);margin-bottom:0.2rem;">Research tags</div>
         <p style="font-size:11.5px;color:var(--text-muted);font-weight:300;margin-bottom:0.3rem;">Tap to tag. Saves as you go.</p>
         ${tagEditor(s.id, s.tags)}
-      </div>`}
-      <div style="margin-top:0.9rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
+      </div>`}`;
+}
+function subActions(s){
+  return `<div style="margin-top:0.9rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
         ${s.status !== 'approved' ? `<button class="btn btn-sm btn-approve" onclick="setStatus('${s.id}','approved')">Approve</button>` : ''}
         ${s.status !== 'rejected' ? `<button class="btn btn-sm btn-reject" onclick="setStatus('${s.id}','rejected')">Reject</button>` : ''}
         ${s.status !== 'pending' ? `<button class="btn btn-sm btn-ghost" onclick="setStatus('${s.id}','pending')">Back to pending</button>` : ''}
         <button class="btn btn-sm btn-ghost" onclick="deleteSubmission('${s.id}')">Delete</button>
+      </div>`;
+}
+function renderAdminList() {
+  const q = (document.getElementById('adm-search').value || '').toLowerCase();
+  const list = admAll.filter(s =>
+    (admView === 'all' || s.status === admView) &&
+    (admCat === 'All' || s.event_category === admCat) &&
+    ((s.story || '') + (s.placements || '') + (s.event_category || '') + (s.event_other || '') + (s.display_name || '')).toLowerCase().includes(q));
+  const cnt = document.getElementById('adm-count'); if (cnt) cnt.textContent = list.length + ' ' + (admView === 'all' ? 'total' : admView);
+  const box = document.getElementById('pending-list');
+  if (!list.length) { box.innerHTML = '<p class="empty">Nothing here.</p>'; return; }
+  if (admCompact) {
+    box.innerHTML = list.map(s => `
+    <div class="sub-row">
+      <div class="sub-row-head" onclick="toggleSub('${s.id}')">
+        ${subHeaderPill(s)}
+        <span class="sub-row-name">${s.show_name && s.display_name ? esc(s.display_name) : 'Anonymous'}</span>
+        <span class="sub-row-date">${new Date(s.created_at).toLocaleDateString()}</span>
+        <span class="sub-row-status ${esc(s.status)}">${esc(s.status)}</span>
+        <span class="sub-row-caret">▾</span>
       </div>
-    </div>`).join('') : '<p class="empty">Nothing here.</p>';
+      <div class="sub-row-quick">
+        ${s.status !== 'approved' ? `<button class="btn btn-sm btn-approve" onclick="event.stopPropagation();setStatus('${s.id}','approved')">Approve</button>` : ''}
+        ${s.status !== 'rejected' ? `<button class="btn btn-sm btn-reject" onclick="event.stopPropagation();setStatus('${s.id}','rejected')">Reject</button>` : ''}
+      </div>
+      <div class="sub-row-full" id="subfull-${s.id}" style="display:none;">
+        ${subDetail(s)}
+        ${subActions(s)}
+      </div>
+    </div>`).join('');
+  } else {
+    box.innerHTML = list.map(s => `
+    <div class="sub-card">
+      ${subHeaderPill(s)}
+      <span class="pill" style="background:transparent;border:1px solid var(--border-strong);color:var(--text-muted);">${esc(s.status)}</span>
+      ${subDetail(s)}
+      ${subActions(s)}
+    </div>`).join('');
+  }
 }
 
 async function deleteSubmission(id) {
