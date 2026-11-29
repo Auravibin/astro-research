@@ -1,4 +1,4 @@
-const CACHE = 'solstere-v45';
+const CACHE = 'solstere-v47';
 
 self.addEventListener('install', e => { self.skipWaiting(); });
 
