@@ -240,7 +240,7 @@
   .cal-day { position: relative; min-height: 88px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; display: flex; flex-direction: column; cursor: pointer; transition: all 0.15s; padding: 2px 3px; overflow: hidden; }
   .cal-top { display: flex; align-items: flex-start; justify-content: space-between; }
   .cal-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 1px; }
-  .cal-midsign { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-end; line-height: 1; padding-top: 1px; padding-right: 2px; }
+  .cal-midsign { width: 100%; display: flex; flex-direction: column; align-items: flex-end; line-height: 1; padding-top: 1px; padding-right: 2px; margin-top: -1px; }
   .cal-signs { display: flex; gap: 2px; justify-content: flex-end; flex-wrap: nowrap; align-items: center; }
   .cal-signs .astro-glyph { font-size: 9px; color: var(--text-primary); flex: 0 0 auto; line-height: 1; }
   .cal-signtime { font-size: 6px; color: var(--text-muted); margin-top: 1px; white-space: nowrap; }
@@ -4090,9 +4090,9 @@ function renderFlowCal() {
       'onclick="flowOpenDay(\'' + k + '\')">' +
       '<div class="cal-top">' +
         '<span class="cal-num">' + d + '</span>' +
-        '<span class="cal-midsign">' + cellMoonSign(k, dd) + '</span>' +
         '<span class="cal-moon-mini">' + moonSVG(dd, 16, {tint:true, glow:false}) + '</span>' +
       '</div>' +
+      '<div class="cal-midsign">' + cellMoonSign(k, dd) + '</div>' +
       '<div class="cal-events">' + dayEventsNoMoonsign(k) + '</div>' +
       '<div class="cal-marks">' +
         (e && e.energy ? '<span class="cal-energy" style="background:' + energyColor(e.energy) + '"></span>' : '') +
