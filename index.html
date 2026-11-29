@@ -1736,6 +1736,13 @@
   <h1 class="section-title">Sync across <span style="color:var(--accent);font-style:italic;">devices</span></h1>
   <p class="section-sub">Optional. Everything on this site works without an account — this is only if you'd like your notes and charts on more than one device, or safely backed up.</p>
   <div id="account-box" style="background:var(--bg-card-deep);border-radius:18px;padding:1.1rem 1.2rem;margin-bottom:1.25rem;">
+    <div id="acct-recovery" style="display:none;">
+      <div style="font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:var(--accent);margin-bottom:0.4rem;">Reset your password</div>
+      <p style="font-size:13px;color:var(--text-muted);font-weight:300;line-height:1.55;margin-bottom:0.7rem;">You followed a reset link. Choose a new password below.</p>
+      <input type="password" id="recovery-pass" placeholder="New password (8+ characters)" autocomplete="new-password">
+      <button class="btn" onclick="setNewPassword()" style="margin-top:0.6rem;">Set new password</button>
+      <div class="msg" id="recovery-msg"></div>
+    </div>
     <div id="acct-logged-out">
       <div style="font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:var(--text-muted);margin-bottom:0.5rem;">Sync across devices — optional</div>
       <p style="font-size:13px;color:var(--text-muted);font-weight:300;line-height:1.55;margin-bottom:0.8rem;">You don't need an account to use anything here. Create one only if you want your notes and charts on more than one device, or backed up in case you lose your phone.</p>
@@ -2532,21 +2539,69 @@ async function acctReset() {
   acctMsg('If that email has an account, a reset link is on its way.', true);
 }
 
+let IN_RECOVERY = false;
+function showRecoveryUI() {
+  IN_RECOVERY = true;
+  showTab('account');
+  const r = document.getElementById('acct-recovery'), o = document.getElementById('acct-logged-out'), i = document.getElementById('acct-logged-in');
+  if (r) r.style.display = 'block';
+  if (o) o.style.display = 'none';
+  if (i) i.style.display = 'none';
+}
+async function setNewPassword() {
+  const m = document.getElementById('recovery-msg');
+  const pass = document.getElementById('recovery-pass').value;
+  if (!pass || pass.length < 8) { m.className = 'msg err'; m.textContent = 'Password must be at least 8 characters.'; return; }
+  const { error } = await db.auth.updateUser({ password: pass });
+  if (error) { m.className = 'msg err'; m.textContent = error.message; return; }
+  IN_RECOVERY = false;
+  document.getElementById('acct-recovery').style.display = 'none';
+  document.getElementById('recovery-pass').value = '';
+  m.className = 'msg ok'; m.textContent = 'Password updated ✦ you are signed in.';
+  refreshAccountUI();
+}
+
+function clearLocalPersonalData() {
+  BACKUP_KEYS.forEach(k => localStorage.removeItem(k));
+  localStorage.removeItem('avr-lastchange');
+  CHARTS = []; IMAGES = []; FLOW = {}; NATAL = {};
+  try { renderSavedTerms(); renderCharts(); renderImages(); renderMyNotes(); renderPractice(); renderQuestions(); renderGlossary(); if (document.getElementById('flow-list')) renderFlow(); } catch(e){}
+}
+
 async function acctSignOut() {
+  // Flush any pending edits to THIS account before we clear anything.
+  clearTimeout(syncTimer);
+  if (SYNC_READY) { try { await pushSync(true); } catch(e){} }
   await db.auth.signOut();
+  SYNC_READY = false;
+  // Account isolation: wipe this session's local personal data so the next
+  // person on this device can't see it or have it pushed into their account.
+  clearLocalPersonalData();
   refreshAccountUI();
   const at = document.getElementById('admin-tab');
   if (at) at.classList.remove('show');
 }
 
 async function acctDeleteData() {
-  if (!confirm('This permanently deletes everything you have saved in the cloud. Your notes on this device stay. Continue?')) return;
+  if (!confirm('This permanently deletes everything you have saved — in the cloud AND on this device. This cannot be undone. Continue?')) return;
   const { data: { session } } = await db.auth.getSession();
   if (!session) return;
-  await db.from('user_data').delete().eq('user_id', session.user.id);
   const m = document.getElementById('sync-msg');
+  // Stop any pending sync first so we don't race a push against the delete.
+  clearTimeout(syncTimer);
+  SYNC_READY = false;
+  const { error } = await db.from('user_data').delete().eq('user_id', session.user.id);
+  if (error) {
+    SYNC_READY = true; // deletion failed — restore normal sync
+    m.className = 'msg err';
+    m.textContent = 'Could not delete your cloud data: ' + (error.message || 'unknown') + '. Nothing was changed — please try again.';
+    console.error('delete error', error);
+    return;
+  }
+  // Clear local too, so the deleted data can't be silently re-synced back up.
+  clearLocalPersonalData();
   m.className = 'msg ok';
-  m.textContent = 'Cloud data deleted ✦ Nothing of yours is stored on the server.';
+  m.textContent = 'Deleted ✦ nothing of yours remains in the cloud or on this device.';
 }
 
 async function refreshAccountUI() {
@@ -4465,6 +4520,8 @@ async function submitEntry() {
   const msg = document.getElementById('sub-msg');
   const btn = document.getElementById('sub-btn');
   msg.className = 'msg';
+  const { data: { session: subSession } } = await db.auth.getSession();
+  if (!subSession) { msg.className = 'msg err'; msg.textContent = 'Create a free account (or sign in) to contribute to Patterns — reading everything stays free. Open the ☰ menu → Account & Sync.'; return; }
   if (document.getElementById('sub-xtra').value) return;
   if (Date.now() - lastSubmit < 20000) { msg.className = 'msg err'; msg.textContent = 'Just a moment before submitting again.'; return; }
   const category = document.getElementById('sub-category').value;
@@ -4522,6 +4579,8 @@ async function submitEntry() {
 async function submitQuestion() {
   const msg = document.getElementById('q-msg');
   msg.className = 'msg';
+  const { data: { session: qSession } } = await db.auth.getSession();
+  if (!qSession) { msg.className = 'msg err'; msg.textContent = 'Create a free account (or sign in) to send a question — reading stays free. Open the ☰ menu → Account & Sync.'; return; }
   if (document.getElementById('q-xtra').value) return;
   const text = document.getElementById('q-text').value.trim();
   if (!text) { msg.className = 'msg err'; msg.textContent = 'Please write your question first.'; return; }
@@ -4961,6 +5020,7 @@ function logoTap() {
   // Deferred with setTimeout so we never call Supabase from inside its own callback (prevents deadlocks).
   db.auth.onAuthStateChange((event, session) => {
     setTimeout(() => {
+      if (event === 'PASSWORD_RECOVERY') { showRecoveryUI(); return; }  // reset-link landing: let them set a new password, no sync
       refreshAccountUI();
       if (session && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION')) autoSync();
     }, 0);
