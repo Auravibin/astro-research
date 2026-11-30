@@ -1305,10 +1305,11 @@
   <div class="section-eyebrow">Quick Reference</div>
   <h1 class="section-title">The <span style="color:var(--accent);font-style:italic;">Cheat Sheet</span></h1>
   <p class="section-sub">Everything at a glance — the tables and frameworks you reach for mid-reading.</p>
-  <img class="brand-img" src="img/aura-cheat-sheet.jpg" alt="The Aura Vibin astro cheat sheet — elements, modalities, planets, houses, and angles on one page" loading="lazy" style="max-width:760px;">
-  <div class="img-caption">The one-page version — save it to your camera roll</div>
 
-  <input class="search-bar" id="cheat-search" placeholder="Search the cheat sheet — try 'essential dignities' or 'degrees'..." oninput="filterCheat()" style="margin-top:1rem;">
+  <input class="search-bar" id="cheat-search" placeholder="Search the cheat sheet — try 'essential dignities' or 'degrees'..." oninput="filterCheat()">
+
+  <div class="acc-head" onclick="acc(this)"><h3>The one-page Cheat Sheet</h3><span class="acc-arrow">↓</span></div>
+  <div class="acc-body"><img class="brand-img" src="img/aura-cheat-sheet.jpg" alt="The Aura Vibin astro cheat sheet — elements, modalities, planets, houses, and angles on one page" loading="lazy" style="max-width:760px;"><div class="img-caption">The one-page version — save it to your camera roll</div></div>
 
   <div class="acc-head" onclick="acc(this)"><h3>Elements</h3><span class="acc-arrow">↓</span></div>
   <div class="acc-body"><div class="cheat-grid">
@@ -2501,9 +2502,6 @@ function filterCheat() {
     if (!match && body) { h.classList.remove('open'); body.classList.remove('open'); }
   });
   document.querySelectorAll('#section-cheat .subhead').forEach(s => s.style.display = q ? 'none' : '');
-  // hide the one-page hero image + its caption while a search is active
-  const hero = document.querySelector('#section-cheat > .brand-img');
-  if (hero) { hero.style.display = q ? 'none' : ''; const cap = hero.nextElementSibling; if (cap && cap.classList.contains('img-caption')) cap.style.display = q ? 'none' : ''; }
 }
 
 function getBookmarks() { return JSON.parse(localStorage.getItem('avr-bookmarks') || '[]'); }
