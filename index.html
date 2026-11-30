@@ -306,7 +306,7 @@
   .flow-sky-poem { font-size: 13px; line-height: 1.6; font-style: italic; opacity: 0.9; margin-top: 0.5rem; }
   .glow-tabs { overflow-x: auto; -webkit-overflow-scrolling: touch; flex-wrap: nowrap; }
   .glow-tabs .subtab { white-space: nowrap; flex: 0 0 auto; }
-  #glow-today-view, #glow-week-view, #glow-month-view, #glow-ref-view, #glow-y2027-view { border: 0; outline: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  #glow-today-view, #glow-week-view, #glow-month-view, #glow-ref-view, #glow-y2027-view, #glow-moonlight-view { border: 0; outline: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
   .glow-tabs { border: 0; box-shadow: none; }
 
 
@@ -453,6 +453,66 @@
   .legal-body h2.subhead { margin-top:1.6rem; }
   .legal-body strong { color:var(--text-primary); font-weight:500; }
   .legal-updated { font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:var(--text-muted); margin-bottom:1rem; }
+  /* ===== 2027 — A Year in Moonlight (interactive almanac) ===== */
+  .moonlight-wrap { position: relative; }
+  .moonlight-hero { text-align: center; padding: 0.4rem 0 1.4rem; position: relative; }
+  .moonlight-year { font-family: 'Cormorant Garamond', serif; font-size: 72px; font-weight: 600; line-height: 0.9; letter-spacing: 0.01em; background: linear-gradient(170deg, var(--text-primary), var(--accent-deep)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .moonlight-title { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 34px; font-weight: 600; color: var(--accent); line-height: 1.05; margin-top: 2px; }
+  .moonlight-tagline { font-size: 14px; color: var(--text-secondary); font-weight: 300; margin-top: 0.7rem; letter-spacing: 0.01em; }
+  .moonlight-filters { display: flex; gap: 0.4rem; flex-wrap: wrap; justify-content: center; margin: 0.4rem 0 1.5rem; }
+  .ml-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; }
+  .ml-month { background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; padding: 0.9rem 0.85rem 1rem; }
+  .ml-month-name { font-family: 'Cormorant Garamond', serif; font-size: 24px; font-weight: 600; color: var(--accent-deep); text-align: center; margin-bottom: 0.6rem; }
+  .ml-dow-row, .ml-day-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+  .ml-dow { text-align: center; font-size: 9.5px; letter-spacing: 0.04em; color: var(--text-muted); text-transform: uppercase; padding-bottom: 3px; }
+  .ml-cell { aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--text-secondary); border-radius: 999px; position: relative; }
+  .ml-cell.ml-empty { visibility: hidden; }
+  .ml-lun { cursor: pointer; font-weight: 600; transition: transform 0.12s ease; }
+  .ml-lun:hover { transform: scale(1.12); }
+  .ml-new { background: #3a1f3d; color: #f3dfec; }
+  .ml-full { background: #f295c0; color: #40121f; }
+  .ml-eclipse { box-shadow: 0 0 0 2.5px var(--gold), 0 0 10px rgba(210,170,100,0.5); }
+  .ml-dim { opacity: 0.18; pointer-events: none; }
+  .ml-legend { display: flex; gap: 1.1rem; flex-wrap: wrap; justify-content: center; margin: 1.5rem 0 0.3rem; font-size: 11.5px; color: var(--text-muted); }
+  .ml-legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .ml-swatch { width: 15px; height: 15px; border-radius: 999px; display: inline-block; }
+  /* lunation detail modal */
+  .ml-modal-moon { display: flex; justify-content: center; margin: 0.2rem 0 0.4rem; position: relative; }
+  .ml-glyph-badge { position: absolute; bottom: -2px; right: calc(50% - 46px); width: 30px; height: 30px; border-radius: 999px; background: var(--bg-card-deep); border: 1.5px solid var(--gold); display: flex; align-items: center; justify-content: center; font-size: 16px; color: var(--text-primary); }
+  .ml-dt { text-align: center; font-size: 11.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-muted); margin-top: 0.5rem; }
+  .ml-lun-name { text-align: center; font-family: 'Cormorant Garamond', serif; font-size: 30px; font-weight: 600; color: var(--accent); margin-top: 0.15rem; line-height: 1.05; }
+  .ml-eclipse-tag { text-align: center; font-size: 12.5px; letter-spacing: 0.1em; color: var(--gold); font-weight: 600; margin-top: 0.3rem; }
+  .ml-folk { text-align: center; font-size: 13.5px; color: var(--text-secondary); margin-top: 0.3rem; font-style: italic; }
+  .ml-theme { text-align: center; font-size: 14.5px; color: var(--text-primary); margin-top: 0.5rem; font-weight: 500; }
+  .ml-meaning { font-size: 14px; color: var(--text-secondary); line-height: 1.6; margin-top: 0.9rem; text-align: center; font-weight: 300; }
+  .ml-reflect { background: var(--pill-bg); border-radius: 16px; padding: 1rem 1.1rem; margin-top: 1.1rem; }
+  .ml-reflect-label { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--pill-text); font-weight: 600; text-align: center; }
+  .ml-reflect-q { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 19px; color: var(--text-primary); text-align: center; margin-top: 0.4rem; line-height: 1.3; }
+  .ml-cta-row { display: flex; gap: 0.5rem; margin-top: 1rem; }
+  .moonlight-cta { background: linear-gradient(135deg, var(--bg-card), var(--bg-card-deep)); border: 1px solid var(--border-strong); border-radius: 18px; padding: 1.15rem 1.3rem; margin-top: 1.8rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; cursor: pointer; transition: border-color 0.15s ease; }
+  .moonlight-cta:hover { border-color: var(--accent); }
+  .moonlight-cta-title { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 600; color: var(--text-primary); }
+  .moonlight-cta-sub { font-size: 12.5px; color: var(--text-secondary); margin-top: 2px; }
+  .moonlight-cta-arrow { font-size: 22px; color: var(--accent); flex-shrink: 0; }
+  .flow-folk-moon { text-align: center; font-size: 13px; color: var(--gold); font-weight: 600; margin-top: 3px; letter-spacing: 0.02em; }
+  /* Contact page */
+  .contact-email-card { display: block; text-decoration: none; background: linear-gradient(135deg, var(--bg-card), var(--bg-card-deep)); border: 1.5px solid var(--border-strong); border-radius: 20px; padding: 1.5rem 1.6rem; text-align: center; transition: border-color 0.15s ease, transform 0.12s ease; }
+  .contact-email-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .contact-email-label { font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--text-muted); font-weight: 600; }
+  .contact-email-addr { font-family: 'Cormorant Garamond', serif; font-size: 30px; font-weight: 600; color: var(--accent); margin-top: 0.3rem; word-break: break-word; }
+  .contact-email-hint { font-size: 12px; color: var(--text-secondary); margin-top: 0.5rem; }
+  .contact-socials { display: flex; gap: 1.4rem; justify-content: center; flex-wrap: wrap; margin-top: 1.8rem; }
+  .contact-socials a { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-secondary); text-decoration: none; font-weight: 500; }
+  .contact-socials a:hover { color: var(--accent); }
+  .ml-rx-summary { margin-top: 2rem; }
+  @media (max-width: 480px) {
+    .moonlight-year { font-size: 56px; }
+    .moonlight-title { font-size: 27px; }
+    .ml-grid { grid-template-columns: repeat(2, 1fr); gap: 0.7rem; }
+    .ml-month { padding: 0.7rem 0.55rem 0.8rem; border-radius: 14px; }
+    .ml-month-name { font-size: 19px; }
+    .ml-cell { font-size: 10.5px; }
+  }
 </style>
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#e5087e">
@@ -486,6 +546,7 @@
     <button class="menu-item" onclick="menuGo('account')">Account &amp; Sync</button>
     <button class="menu-item" onclick="menuGo('about')">About Solstere</button>
     <button class="menu-item" onclick="menuGo('faq')">FAQs</button>
+    <button class="menu-item" onclick="menuGo('contact')">Contact</button>
     <button class="menu-item" onclick="menuGo('submit')">Submit a Question</button>
     <button class="menu-item" onclick="window.open('https://www.auravibin.com','_blank')">Work With Aura</button>
     <button class="menu-item" onclick="window.open('https://www.paypal.me/auravibin','_blank')">Support Solstere ☕</button>
@@ -1661,6 +1722,7 @@
     <div class="subtab" id="glowview-month" onclick="setGlowView('month')">This Month</div>
     <div class="subtab" id="glowview-ref" onclick="setGlowView('ref')">This Year</div>
     <div class="subtab" id="glowview-y2027" onclick="setGlowView('y2027')">2027</div>
+    <div class="subtab" id="glowview-moonlight" onclick="setGlowView('moonlight')">✦ Moonlight</div>
   </div>
 
   <div id="glow-today-view">
@@ -1683,16 +1745,20 @@
     <!-- Sky specs / energy read now BELOW the calendar (calendar stays the hero) -->
     <div id="glow-energy-note" class="glow-note-card" style="margin-top:1.6rem;"></div>
 
-    <!-- Year at a glance (eclipse portals) — the only image toggle kept -->
-    <div id="glow-artcalendar" style="margin-top:1.8rem;">
-    <div class="acc-head" onclick="acc(this)"><h3>2026 · Year at a glance</h3><span class="acc-arrow">↓</span></div>
-    <div class="acc-body">The full year with every moon phase, and the eclipse portals marked in gold.<img class="brand-img chart-thumb" src="img/2026-main.jpg" alt="2026 year overview — Flowing With The Moon, eclipse portals marked" loading="lazy" onclick="openLightbox(this.src)"></div>
+    <!-- Invitation into the 2027 interactive almanac -->
+    <div class="moonlight-cta" onclick="setGlowView('moonlight')">
+      <div>
+        <div class="moonlight-cta-title">2027 — A Year in Moonlight</div>
+        <div class="moonlight-cta-sub">Every new moon, full moon &amp; eclipse of the year ahead — tap to explore.</div>
+      </div>
+      <span class="moonlight-cta-arrow">→</span>
     </div>
   </div>
     <div id="glow-week-view" style="display:none;"><div id="glow-week-note" class="glow-note-card"></div></div>
   <div id="glow-month-view" style="display:none;"><div id="glow-month-note" class="glow-note-card"></div></div>
   <div id="glow-ref-view" style="display:none;"></div>
   <div id="glow-y2027-view" style="display:none;"></div>
+  <div id="glow-moonlight-view" style="display:none;"></div>
 
   <div id="flow-day-modal" class="flow-modal" style="display:none;">
     <div class="flow-modal-inner">
@@ -1727,6 +1793,17 @@
       </div>
       <div class="msg" id="flow-msg"></div>
       <p style="font-size:11px;color:var(--text-muted);font-weight:300;line-height:1.5;margin-top:0.6rem;">General wellness tracking, not medical advice. Every body is different — a doctor knows yours. Private to you.</p>
+    </div>
+  </div>
+
+  <!-- Lunation detail (2027 — A Year in Moonlight) -->
+  <div id="moonlight-modal" class="flow-modal" style="display:none;">
+    <div class="flow-modal-inner">
+      <div class="flow-modal-head">
+        <span id="ml-modal-title" style="font-family:'Cormorant Garamond',serif;font-size:15px;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-muted);">A Year in Moonlight</span>
+        <span class="flow-modal-x" onclick="closeMoonlight()">×</span>
+      </div>
+      <div id="ml-modal-body"></div>
     </div>
   </div>
   </div>
@@ -1999,6 +2076,36 @@
   Solstere is <strong>Aura's</strong> (Aura Vibin) brain baby — an evolutionary astrologer based in Montreal. It's built by her, from her own study, her own voice, and years of practice. Every interpretation, lesson, and placement description here comes from her. The astronomy is fact; the way it's taught is the craft.<br><br>
   <strong>A note on how to use it:</strong> astrology here is a language for self-understanding and reflection — a mirror, not a map of fate. Take what resonates, question what doesn't, and never hand your decisions over to the stars. You're the one living the life.<br><br>
   Want to go deeper, book a reading, or work with Aura directly? <a href="https://www.auravibin.com" target="_blank" rel="noopener" style="color:var(--accent);">auravibin.com</a>
+  </div>
+</div>
+
+<!-- ===== CONTACT ===== -->
+<div class="section" id="section-contact">
+  <div class="section-eyebrow">Say hello</div>
+  <h1 class="section-title">Contact</h1>
+  <p class="section-sub">Real questions get real answers — from an actual human (that's Aura). Here's the fastest way to reach me.</p>
+
+  <a href="mailto:support@solstere.com?subject=Hello%20from%20Solstere" class="contact-email-card">
+    <div class="contact-email-label">Email</div>
+    <div class="contact-email-addr">support@solstere.com</div>
+    <div class="contact-email-hint">Tap to open your mail app →</div>
+  </a>
+
+  <div class="legal-body" style="margin-top:1.6rem;">
+  <strong>What to reach out about:</strong><br><br>
+  · <strong>Help &amp; bugs</strong> — something broke, looks off, or you're stuck.<br>
+  · <strong>Feedback &amp; ideas</strong> — a lesson you'd love, a feature you wish existed.<br>
+  · <strong>Press &amp; collaborations</strong> — podcasts, partnerships, features.<br>
+  · <strong>Privacy requests</strong> — access, correct, or delete your data anytime.<br><br>
+  I read every message and reply as soon as I can — usually within a few days. Privacy requests are answered within the time the law requires (30 days under Quebec's Law 25).<br><br>
+  <strong>Prefer a question answered publicly?</strong> Drop it in <a onclick="event.preventDefault();showTab('submit')" style="color:var(--accent);cursor:pointer;">Submit a Question</a> and it may become part of the Learn library.<br><br>
+  <strong>Want to work with Aura or book a reading?</strong> <a href="https://www.auravibin.com" target="_blank" rel="noopener" style="color:var(--accent);">auravibin.com</a>
+  </div>
+
+  <div class="contact-socials">
+    <a href="https://www.instagram.com/auravibin" target="_blank" rel="noopener">Instagram</a>
+    <a href="https://www.tiktok.com/@auravibin" target="_blank" rel="noopener">TikTok</a>
+    <a href="https://www.threads.net/@auravibin" target="_blank" rel="noopener">Threads</a>
   </div>
 </div>
 
@@ -3382,6 +3489,178 @@ function renderGlowNote(scope) {
   skyDiv.innerHTML = skyEventsInRange(s, e, null);
 }
 
+// ================= 2027 — A YEAR IN MOONLIGHT =================
+// Interactive lunar almanac. Source of truth = SKY_EVENTS (verified data).
+// Full-moon folk names are an overlay keyed by ET date.
+const FULL_MOON_NAMES = {
+  '2027-01-22':'Wolf Moon', '2027-02-20':'Snow Moon', '2027-03-22':'Worm Moon',
+  '2027-04-20':'Pink Moon', '2027-05-20':'Flower Moon', '2027-06-18':'Strawberry Moon',
+  '2027-07-18':'Buck Moon', '2027-08-17':'Sturgeon Moon', '2027-09-15':'Harvest Moon',
+  '2027-10-15':"Hunter's Moon", '2027-11-13':'Beaver Moon', '2027-12-13':'Cold Moon'
+};
+const SIGN_THEME = {
+  Aries:'Courage & new beginnings', Taurus:'Stability & the senses', Gemini:'Curiosity & connection',
+  Cancer:'Home & emotional truth', Leo:'Creativity & self-expression', Virgo:'Order & devotion',
+  Libra:'Balance & relationship', Scorpio:'Depth & transformation', Sagittarius:'Freedom & meaning',
+  Capricorn:'Ambition & structure', Aquarius:'Vision & community', Pisces:'Surrender & imagination'
+};
+const NEW_MOON_PROMPT = {
+  Aries:'What do I have the courage to begin?', Taurus:'What do I want to build on solid ground?',
+  Gemini:'What am I curious enough to explore?', Cancer:'What do I want to nurture into being?',
+  Leo:'What am I ready to invite into this next chapter of my life?', Virgo:'What small practice could change everything?',
+  Libra:'What relationship or balance am I ready to call in?', Scorpio:'What am I ready to transform from the root?',
+  Sagittarius:'What truth am I being called to follow?', Capricorn:'What am I ready to commit to for the long game?',
+  Aquarius:'What future am I ready to help create?', Pisces:'What am I ready to dream into existence?'
+};
+const FULL_MOON_PROMPT = {
+  Aries:'Where do I need to stand in my own power?', Taurus:'What have I built that I can finally savour?',
+  Gemini:'What truth is ready to be spoken?', Cancer:'What feeling am I ready to honour and release?',
+  Leo:'Where is it time to let myself be fully seen?', Virgo:'What can I release so I can breathe again?',
+  Libra:'What in my relationships is asking to be rebalanced?', Scorpio:'What am I ready to surrender and let die?',
+  Sagittarius:'What belief have I outgrown?', Capricorn:'What achievement am I ready to own?',
+  Aquarius:'What no longer fits the life I am building?', Pisces:'What do I need to forgive and let go of?'
+};
+
+let moonlightFilter = 'all';
+let ML_CURRENT = null;
+
+function classifyMoon(e){
+  const note = (e.note||'');
+  const isEcl = !!e.portal || /eclipse/i.test(note);
+  const isFull = /full/i.test(note);
+  const isNew = /new/i.test(note);
+  let eclipseKind = null;
+  if (isEcl){
+    if (/solar/i.test(note)) eclipseKind = 'Solar Eclipse Portal';
+    else if (/lunar/i.test(note)) eclipseKind = 'Lunar Eclipse Portal';
+    else eclipseKind = isFull ? 'Lunar Eclipse Portal' : 'Solar Eclipse Portal';
+  }
+  const type = isFull ? 'full' : 'new';
+  return { isEcl, isFull, isNew, type, eclipseKind };
+}
+function moonlights2027(){
+  const out = {};
+  Object.keys(SKY_EVENTS).filter(k => k.startsWith('2027')).forEach(k => {
+    (SKY_EVENTS[k]||[]).filter(e => e.kind === 'moon').forEach(e => { out[k] = Object.assign({}, e, classifyMoon(e)); });
+  });
+  return out;
+}
+function lunDegree(iso, time){
+  let d = new Date(iso + 'T12:00:00');
+  if (time){ const m = time.match(/(\d+):(\d+)\s*(AM|PM)/i); if (m){ let h = (+m[1]) % 12; if (/PM/i.test(m[3])) h += 12; d = new Date(iso + 'T' + String(h).padStart(2,'0') + ':' + m[2] + ':00'); } }
+  return ((Math.floor(moonLongitude(d)) % 30) + 30) % 30;
+}
+
+function renderMoonlight(){
+  const box = document.getElementById('glow-moonlight-view');
+  if (!box) return;
+  const lun = moonlights2027();
+  const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const dow = ['S','M','T','W','T','F','S'];
+
+  const chips = [['all','All moons'],['new','New'],['full','Full'],['eclipse','Eclipses']].map(c =>
+    '<div class="filter-chip'+(moonlightFilter===c[0]?' active':'')+'" onclick="setMoonlightFilter(\''+c[0]+'\')">'+c[1]+'</div>').join('');
+
+  let grid = '';
+  for (let m=0; m<12; m++){
+    const first = new Date(2027, m, 1).getDay();
+    const days = new Date(2027, m+1, 0).getDate();
+    let cells = dow.map(d => '<div class="ml-dow">'+d+'</div>').join('');
+    for (let i=0; i<first; i++) cells += '<div class="ml-cell ml-empty"></div>';
+    for (let d=1; d<=days; d++){
+      const iso = '2027-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+      const L = lun[iso];
+      if (L){
+        const matches = moonlightFilter==='all' || (moonlightFilter==='eclipse' ? L.isEcl : L.type===moonlightFilter);
+        let cls = 'ml-cell ml-lun ' + (L.type==='full'?'ml-full':'ml-new');
+        if (L.isEcl) cls += ' ml-eclipse';
+        if (!matches) cls += ' ml-dim';
+        cells += '<div class="'+cls+'" onclick="openLunation(\''+iso+'\')">'+d+'</div>';
+      } else {
+        cells += '<div class="ml-cell">'+d+'</div>';
+      }
+    }
+    grid += '<div class="ml-month"><div class="ml-month-name">'+monthNames[m]+'</div><div class="ml-day-row">'+cells+'</div></div>';
+  }
+
+  box.innerHTML =
+    '<div class="moonlight-wrap">' +
+      '<div class="moonlight-hero"><div class="moonlight-year">2027</div><div class="moonlight-title">A Year in Moonlight</div><div class="moonlight-tagline">Flow with the moon. Return to yourself.</div></div>' +
+      '<div class="moonlight-filters">'+chips+'</div>' +
+      '<div class="ml-grid">'+grid+'</div>' +
+      '<div class="ml-legend">' +
+        '<span><span class="ml-swatch" style="background:#3a1f3d;"></span>New moon</span>' +
+        '<span><span class="ml-swatch" style="background:#f295c0;"></span>Full moon</span>' +
+        '<span><span class="ml-swatch" style="background:transparent;box-shadow:0 0 0 2.5px var(--gold) inset;"></span>Eclipse</span>' +
+      '</div>' +
+      '<p class="section-sub" style="text-align:center;margin:0.8rem auto 0;max-width:460px;">Tap any glowing date to open its lunation. All times Eastern (ET). For ingresses, aspects &amp; retrogrades, see the <strong>2027</strong> tab.</p>' +
+    '</div>';
+}
+function setMoonlightFilter(f){ moonlightFilter = f; renderMoonlight(); }
+
+function openLunation(iso){
+  const lun = moonlights2027();
+  const L = lun[iso];
+  if (!L) return;
+  ML_CURRENT = { iso: iso, L: L };
+  const d = new Date(iso + 'T12:00:00');
+  const dateLabel = d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+  const sign = L.sign || moonSign(d);
+  const deg = lunDegree(iso, L.time);
+  const phaseName = L.isFull ? 'Full Moon' : 'New Moon';
+  const name = sign + ' ' + phaseName;
+  const folk = (L.isFull && FULL_MOON_NAMES[iso]) ? FULL_MOON_NAMES[iso] : '';
+  const theme = SIGN_THEME[sign] || '';
+  const meaning = (typeof PHASE_WORDS!=='undefined' ? (PHASE_WORDS[phaseName]||'') : '');
+  const prompt = (L.isFull ? FULL_MOON_PROMPT : NEW_MOON_PROMPT)[sign] || 'What is this moon asking of me?';
+  const moonArt = moonSVG(new Date(iso + 'T20:00:00'), 96, { tint:true });
+
+  const body =
+    '<div class="ml-modal-moon">'+moonArt+'<span class="ml-glyph-badge"><span class="astro-glyph">'+glyph(sign)+'</span></span></div>' +
+    '<div class="ml-dt">'+dateLabel+(L.time?' · '+esc(L.time)+' ET':'')+'</div>' +
+    '<div class="ml-lun-name">'+esc(name)+'</div>' +
+    (L.eclipseKind ? '<div class="ml-eclipse-tag">✦ '+esc(L.eclipseKind)+' ✦</div>' : '') +
+    (folk ? '<div class="ml-folk">“'+esc(folk)+'”</div>' : '') +
+    '<div class="ml-theme">'+esc(theme)+' · ~'+deg+'° '+esc(sign)+'</div>' +
+    (meaning ? '<div class="ml-meaning">'+esc(meaning)+'</div>' : '') +
+    '<div class="ml-reflect"><div class="ml-reflect-label">Your Lunar Reflection</div><div class="ml-reflect-q">'+esc(prompt)+'</div></div>' +
+    '<div class="ml-cta-row">' +
+      '<button class="btn" id="ml-save-btn" onclick="saveReflectionToNotes()" style="flex:1;">✎ Save reflection to Notes</button>' +
+      '<button class="btn btn-ghost" onclick="lunToCalendar()">See in calendar</button>' +
+    '</div>';
+  document.getElementById('ml-modal-body').innerHTML = body;
+  document.getElementById('moonlight-modal').style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+}
+function closeMoonlight(){
+  document.getElementById('moonlight-modal').style.display = 'none';
+  document.body.style.overflow = '';
+}
+function saveReflectionToNotes(){
+  if (!ML_CURRENT) return;
+  const iso = ML_CURRENT.iso, L = ML_CURRENT.L;
+  const sign = L.sign || moonSign(new Date(iso+'T12:00:00'));
+  const phaseName = L.isFull ? 'Full Moon' : 'New Moon';
+  const folk = (L.isFull && FULL_MOON_NAMES[iso]) ? ' (' + FULL_MOON_NAMES[iso] + ')' : '';
+  const prompt = (L.isFull ? FULL_MOON_PROMPT : NEW_MOON_PROMPT)[sign] || 'What is this moon asking of me?';
+  const header = sign + ' ' + phaseName + folk + (L.eclipseKind ? ' — ' + L.eclipseKind : '') + ' · ' + new Date(iso+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+  const text = header + '\n' + prompt + '\n\n';
+  try {
+    const notes = JSON.parse(localStorage.getItem('avr-mynotes') || '[]');
+    notes.unshift({ text: text, date: new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) });
+    localStorage.setItem('avr-mynotes', JSON.stringify(notes));
+    try { markLocalChange(); } catch(e){}
+    const btn = document.getElementById('ml-save-btn'); if (btn){ btn.textContent = '✓ Saved to Notes'; btn.disabled = true; }
+  } catch(e){ console.warn('save reflection failed', e); }
+}
+function lunToCalendar(){
+  if (!ML_CURRENT) return;
+  const iso = ML_CURRENT.iso;
+  closeMoonlight();
+  try { flowCalDate = new Date(iso + 'T12:00:00'); } catch(e){}
+  try { flowOpenDay(iso); } catch(e){}
+}
+
 function renderSkyData(yearArg, boxId) {
   const box = document.getElementById(boxId || 'glow-ref-view');
   if (!box) return;
@@ -4094,7 +4373,7 @@ function renderFlowList() { const _l=document.getElementById('flow-list'); if(!_
       '</div>';
   }).join('') : '<p class="empty">No days logged yet — start with today above.</p>';
 }
-const GLOW_VIEWS = ['today','week','month','ref','y2027'];
+const GLOW_VIEWS = ['today','week','month','ref','y2027','moonlight'];
 function setGlowView(v) {
   GLOW_VIEWS.forEach(x => {
     const tab = document.getElementById('glowview-'+x);
@@ -4106,8 +4385,10 @@ function setGlowView(v) {
   show('glow-month-view', v==='month');
   show('glow-ref-view', v==='ref');
   show('glow-y2027-view', v==='y2027');
+  show('glow-moonlight-view', v==='moonlight');
   if (v==='ref') renderSkyData();
   if (v==='y2027') renderSkyData(2027, 'glow-y2027-view');
+  if (v==='moonlight') renderMoonlight();
   if (v==='today') { renderFlowCal(); try{renderQuote('today');}catch(e){} try{renderGlowNote('today');}catch(e){} try{renderFlowToday();}catch(e){} }
   if (v==='week') { try{renderGlowNote('week');}catch(e){} }
   if (v==='month') { try{renderGlowNote('month');}catch(e){} }
@@ -4164,7 +4445,12 @@ function flowOpenDay(k) {
   const moonEl = document.getElementById('flow-modal-moon');
   if (moonEl) {
     const ph = moonPhase(flowDate); const sign = moonSign(flowDate);
-    moonEl.innerHTML = ph.name + ' \u00b7 Moon in ' + sign;
+    let folk = '';
+    if (typeof FULL_MOON_NAMES !== 'undefined' && FULL_MOON_NAMES[k]) {
+      const eclev = (SKY_EVENTS[k]||[]).find(e => e.kind==='moon' && (e.portal || /eclipse/i.test(e.note||'')));
+      folk = '<div class="flow-folk-moon">\ud83c\udf15 ' + esc(FULL_MOON_NAMES[k]) + (eclev ? ' \u00b7 Lunar Eclipse' : '') + '</div>';
+    }
+    moonEl.innerHTML = ph.name + ' \u00b7 Moon in ' + sign + folk;
   }
   const skyEl = document.getElementById('flow-day-sky');
   if (skyEl) skyEl.innerHTML = dayEventsFull(k);
