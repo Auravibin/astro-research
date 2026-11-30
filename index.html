@@ -5,7 +5,46 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>Solstere · Aura Vibin Astrology</title>
-<meta name="description" content="A living astrology research hub — learn the real mechanics of astrology and contribute to community-driven pattern research.">
+<meta name="description" content="Solstere is a living astrology app by Aura Vibin — learn the real mechanics of astrology, follow the moon with a daily lunar calendar, look up any placement, and contribute to community pattern research. Free.">
+<meta name="keywords" content="Solstere, Aura Vibin, astrology app, learn astrology, birth chart, natal chart, moon calendar, lunar calendar, essential dignities, astrology research, evolutionary astrology, horoscope, placements, retrogrades, eclipses">
+<meta name="author" content="Aura Vibin">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://solstere.com/">
+<!-- Open Graph (link previews on iMessage, Instagram, Facebook, etc.) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Solstere">
+<meta property="og:title" content="Solstere — Astrology, actually understood">
+<meta property="og:description" content="Learn the real mechanics of astrology, flow with the moon, and research real patterns together. A living astrology app by Aura Vibin. Free.">
+<meta property="og:url" content="https://solstere.com/">
+<meta property="og:image" content="https://solstere.com/img/icon-512.png">
+<meta property="og:locale" content="en_US">
+<!-- Twitter / X card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Solstere — Astrology, actually understood">
+<meta name="twitter:description" content="Learn the real mechanics of astrology, flow with the moon, and research real patterns together. By Aura Vibin. Free.">
+<meta name="twitter:image" content="https://solstere.com/img/icon-512.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Solstere",
+  "alternateName": "Aura Vibin Astrology",
+  "url": "https://solstere.com/",
+  "description": "A living astrology app — learn the real mechanics of astrology, follow the moon with a daily lunar calendar, and contribute to community pattern research.",
+  "inLanguage": "en",
+  "publisher": {
+    "@type": "Person",
+    "name": "Aura",
+    "alternateName": "Aura Vibin",
+    "url": "https://www.auravibin.com",
+    "sameAs": [
+      "https://www.instagram.com/auravibin",
+      "https://www.tiktok.com/@auravibin",
+      "https://www.threads.net/@auravibin"
+    ]
+  }
+}
+</script>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&family=Noto+Sans+Symbols:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -504,6 +543,12 @@
   .contact-socials { display: flex; gap: 1.4rem; justify-content: center; flex-wrap: wrap; margin-top: 1.8rem; }
   .contact-socials a { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-secondary); text-decoration: none; font-weight: 500; }
   .contact-socials a:hover { color: var(--accent); }
+  /* Admin rejected-bin banner + undo toast */
+  .bin-banner { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; flex-wrap: wrap; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 0.8rem 1rem; margin-bottom: 0.9rem; font-size: 12.5px; color: var(--text-secondary); line-height: 1.5; }
+  .bin-banner > div { flex: 1; min-width: 180px; }
+  .adm-toast { position: fixed; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px); background: #221419; color: #f7ebe4; border: 1px solid var(--border-strong); border-radius: 12px; padding: 0.7rem 0.9rem 0.7rem 1.1rem; display: flex; align-items: center; gap: 0.8rem; font-size: 13px; box-shadow: 0 8px 30px rgba(0,0,0,0.35); opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; z-index: 2000; max-width: calc(100% - 2rem); }
+  .adm-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+  .adm-toast-btn { background: var(--accent); color: #fff; border: none; border-radius: 999px; padding: 0.35rem 0.9rem; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; cursor: pointer; flex-shrink: 0; }
   .ml-rx-summary { margin-top: 2rem; }
   @media (max-width: 480px) {
     .moonlight-year { font-size: 56px; }
@@ -1263,6 +1308,8 @@
   <img class="brand-img" src="img/aura-cheat-sheet.jpg" alt="The Aura Vibin astro cheat sheet — elements, modalities, planets, houses, and angles on one page" loading="lazy" style="max-width:760px;">
   <div class="img-caption">The one-page version — save it to your camera roll</div>
 
+  <input class="search-bar" id="cheat-search" placeholder="Search the cheat sheet — try 'essential dignities' or 'degrees'..." oninput="filterCheat()" style="margin-top:1rem;">
+
   <div class="acc-head" onclick="acc(this)"><h3>Elements</h3><span class="acc-arrow">↓</span></div>
   <div class="acc-body"><div class="cheat-grid">
     <div class="cheat-card"><h4>Fire</h4><div class="signs">Aries · Leo · Sagittarius</div><p>Passionate, leadership, inspiring. Identity, action, self-expression.</p></div>
@@ -1908,100 +1955,6 @@
       <div class="stat"><div class="stat-num" id="stat-approved">–</div><div class="stat-label">Approved</div></div>
       <div class="stat"><div class="stat-num" id="stat-total">–</div><div class="stat-label">Total</div></div>
     </div>
-    <h2 class="subhead">Glow — Energy Notes</h2>
-    <div class="card">
-      <label>What kind</label>
-      <select id="glow-scope">
-        <option value="today">Daily note (a date)</option>
-        <option value="week">Weekly note</option>
-        <option value="month">Monthly note</option>
-        <option value="year">Yearly overview</option>
-      </select>
-      <label>Date <span class="optional-tag">— for daily: pick the day; weekly/monthly: pick any day in it</span></label>
-      <input type="date" id="glow-date">
-      <label>Your note <span class="optional-tag">— your voice; what to expect, what to lean into, what to watch</span></label>
-      <textarea id="glow-body" rows="4" placeholder="Today the Leo moon lights up your desire to be seen — say yes to what makes you shine. Just watch a tendency to overextend by evening."></textarea>
-      <button class="btn" onclick="saveGlowNote()">Save note</button>
-      <div class="msg" id="glow-admin-msg"></div>
-    </div>
-
-    <h2 class="subhead">Placements Library</h2>
-    <div class="card">
-      <p style="font-size:12px;color:var(--text-muted);font-weight:300;margin-bottom:0.7rem;">Add or update a placement description. Pick the sign and body, write it in your voice, save. It appears instantly in the Placements tab.</p>
-      <label>Sign</label>
-      <select id="plac-a-sign"><option>Aries</option><option>Taurus</option><option>Gemini</option><option>Cancer</option><option>Leo</option><option>Virgo</option><option>Libra</option><option>Scorpio</option><option>Sagittarius</option><option>Capricorn</option><option>Aquarius</option><option>Pisces</option></select>
-      <label>Body / point</label>
-      <select id="plac-a-body"><option>Sun</option><option>Moon</option><option>Mercury</option><option>Venus</option><option>Mars</option><option>Jupiter</option><option>Saturn</option><option>Uranus</option><option>Neptune</option><option>Pluto</option><option>Rising</option><option>North Node</option><option>Chiron</option></select>
-      <label>Facet / toggle name <span class="optional-tag">— e.g. "Emotional processing", "Sexuality", "How you take action", "Manifestation", "This month"</span></label>
-      <input type="text" id="plac-a-facet" placeholder="Emotional processing" value="Overview">
-      <label>Order <span class="optional-tag">— lower shows first (0, 1, 2...)</span></label>
-      <input type="number" id="plac-a-sort" value="0" style="width:90px;">
-      <label>Description <span class="optional-tag">— your voice; use blank lines for paragraphs</span></label>
-      <textarea id="plac-a-text" rows="7" placeholder="Your emotional world runs deep and tidal..."></textarea>
-      <button class="btn" onclick="savePlacement()">Save facet</button>
-      <div class="msg" id="plac-a-msg"></div>
-    </div>
-
-    <h2 class="subhead">Glow — Quotes</h2>
-    <div class="card">
-      <p style="font-size:12px;color:var(--text-muted);font-weight:300;margin-bottom:0.7rem;">The daily draw. One is chosen per day by the sky. Voice: short, present tense, affirmative law — never "it's not X, it's Y", no hedging, no advice, no questions.</p>
-      <label>Quote <span class="optional-tag">— two sentences max</span></label>
-      <textarea id="q-text" rows="2" placeholder="What is buried is gathering. The dark does its own work."></textarea>
-      <label>Theme</label>
-      <select id="q-theme">
-        <option value="universal">Universal (any day)</option>
-        <option value="new_moon">New Moon</option>
-        <option value="full_moon">Full Moon</option>
-        <option value="waxing">Waxing</option>
-        <option value="waning">Waning</option>
-        <option value="eclipse">Eclipse</option>
-        <option value="ingress">Ingress (sign change)</option>
-        <option value="retrograde">Retrograde</option>
-      </select>
-      <label>Sign <span class="optional-tag">— optional, leave blank for any</span></label>
-      <select id="q-sign"><option value="">Any</option><option>Aries</option><option>Taurus</option><option>Gemini</option><option>Cancer</option><option>Leo</option><option>Virgo</option><option>Libra</option><option>Scorpio</option><option>Sagittarius</option><option>Capricorn</option><option>Aquarius</option><option>Pisces</option></select>
-      <label>Scope</label>
-      <select id="q-scope"><option value="day">Daily</option><option value="week">Weekly</option><option value="month">Monthly</option></select>
-      <button class="btn" onclick="saveQuote()">Add quote</button>
-      <div class="msg" id="q-msg"></div>
-      <div id="q-count" style="font-size:12px;color:var(--text-muted);margin-top:0.6rem;"></div>
-    </div>
-
-    <h2 class="subhead">Calendar — Sky Events</h2>
-    <div class="card">
-      <p style="font-size:12px;color:var(--text-muted);font-weight:300;margin-bottom:0.7rem;">Add anything from your calendar — ingresses, moons, eclipses, retrogrades, aspects. These show right in the day cell with real glyphs, and feed This Week / Month / Year. All times Eastern.</p>
-      <label>Type</label>
-      <select id="sky-kind" onchange="skyKindChange()">
-        <option value="ingress">Ingress (planet enters a sign)</option>
-        <option value="moon">New / Full Moon or Eclipse</option>
-        <option value="retro">Retrograde / Station</option>
-        <option value="aspect">Aspect</option>
-      </select>
-      <label>Date</label>
-      <input type="date" id="sky-date">
-
-      <div id="sky-f-body"><label>Planet / Body</label>
-        <select id="sky-body-sel">
-          <option>Sun</option><option>Moon</option><option>Mercury</option><option>Venus</option><option>Mars</option><option>Jupiter</option><option>Saturn</option><option>Uranus</option><option>Neptune</option><option>Pluto</option><option>Chiron</option><option>Lilith</option><option>NorthNode</option>
-        </select>
-      </div>
-      <div id="sky-f-sign"><label>Sign</label>
-        <select id="sky-sign-sel">
-          <option value="">—</option><option>Aries</option><option>Taurus</option><option>Gemini</option><option>Cancer</option><option>Leo</option><option>Virgo</option><option>Libra</option><option>Scorpio</option><option>Sagittarius</option><option>Capricorn</option><option>Aquarius</option><option>Pisces</option>
-        </select>
-      </div>
-      <div id="sky-f-aspect" style="display:none;"><label>Aspect</label>
-        <select id="sky-aspect-sel"><option>conjunction</option><option>opposition</option><option>square</option><option>trine</option><option>sextile</option></select>
-      </div>
-      <label>Time <span class="optional-tag">— Eastern, e.g. "4:00 pm"</span></label>
-      <input type="text" id="sky-time" placeholder="4:00 pm">
-      <label>Note / label <span class="optional-tag">— e.g. "New Moon in Taurus" or a short meaning</span></label>
-      <input type="text" id="sky-note" placeholder="New Moon in Taurus">
-      <label style="display:flex;align-items:center;gap:0.5rem;margin-top:0.6rem;"><input type="checkbox" id="sky-portal" style="width:auto;"> Eclipse portal (gold marker)</label>
-      <button class="btn" onclick="saveSkyEvent()">Add to calendar</button>
-      <div class="msg" id="sky-admin-msg"></div>
-    </div>
-
     <h2 class="subhead">Submissions</h2>
     <input class="search-bar" id="adm-search" placeholder="Search stories, placements, categories..." oninput="renderAdminList()">
     <div class="subtabs">
@@ -2027,19 +1980,9 @@
       <div class="msg" id="note-msg"></div>
     </div>
     <div id="admin-notes-list"><p class="empty">Loading notes...</p></div>
-    <h2 class="subhead">Add a Glossary Term</h2>
-    <div class="card">
-      <label>Term</label>
-      <input type="text" id="new-term">
-      <label>Category</label>
-      <select id="new-term-cat"><option>Foundations</option><option>Chart Anatomy</option><option>Signs & Elements</option><option>Planets & Points</option><option>Aspects & Patterns</option><option>Dignity & Condition</option><option>Timing</option><option>Relationship</option><option>Branches & Systems</option></select>
-      <label>Definition</label>
-      <textarea id="new-term-def" style="min-height:70px;"></textarea>
-      <button class="btn" onclick="addTerm()">Add Term</button>
-      <div class="msg" id="term-msg"></div>
-    </div>
     <button class="btn btn-ghost" style="margin-top:2rem;" onclick="adminLogout()">Log Out</button>
   </div>
+  <div id="adm-toast" class="adm-toast"></div>
 </div>
 
 <!-- ===== ADD TO HOME SCREEN ===== -->
@@ -2548,6 +2491,19 @@ function filterLearn() {
     if (!match) { h.classList.remove('open'); body.classList.remove('open'); }
   });
   document.querySelectorAll('#section-learn .subhead').forEach(s => s.style.display = q ? 'none' : '');
+}
+function filterCheat() {
+  const q = document.getElementById('cheat-search').value.toLowerCase().trim();
+  document.querySelectorAll('#section-cheat .acc-head').forEach(h => {
+    const body = h.nextElementSibling;
+    const match = (h.textContent + (body ? body.textContent : '')).toLowerCase().includes(q);
+    h.style.display = match ? '' : 'none';
+    if (!match && body) { h.classList.remove('open'); body.classList.remove('open'); }
+  });
+  document.querySelectorAll('#section-cheat .subhead').forEach(s => s.style.display = q ? 'none' : '');
+  // hide the one-page hero image + its caption while a search is active
+  const hero = document.querySelector('#section-cheat > .brand-img');
+  if (hero) { hero.style.display = q ? 'none' : ''; const cap = hero.nextElementSibling; if (cap && cap.classList.contains('img-caption')) cap.style.display = q ? 'none' : ''; }
 }
 
 function getBookmarks() { return JSON.parse(localStorage.getItem('avr-bookmarks') || '[]'); }
@@ -5143,10 +5099,10 @@ function subDetail(s){
 }
 function subActions(s){
   return `<div style="margin-top:0.9rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
-        ${s.status !== 'approved' ? `<button class="btn btn-sm btn-approve" onclick="setStatus('${s.id}','approved')">Approve</button>` : ''}
-        ${s.status !== 'rejected' ? `<button class="btn btn-sm btn-reject" onclick="setStatus('${s.id}','rejected')">Reject</button>` : ''}
-        ${s.status !== 'pending' ? `<button class="btn btn-sm btn-ghost" onclick="setStatus('${s.id}','pending')">Back to pending</button>` : ''}
-        <button class="btn btn-sm btn-ghost" onclick="deleteSubmission('${s.id}')">Delete</button>
+        ${s.status !== 'approved' ? `<button class="btn btn-sm btn-approve" onclick="setStatus('${s.id}','approved','${s.status}')">Approve</button>` : ''}
+        ${s.status !== 'rejected' ? `<button class="btn btn-sm btn-reject" onclick="setStatus('${s.id}','rejected','${s.status}')">Reject</button>` : ''}
+        ${s.status !== 'pending' ? `<button class="btn btn-sm btn-ghost" onclick="setStatus('${s.id}','pending','${s.status}')">Back to pending</button>` : ''}
+        <button class="btn btn-sm btn-ghost" onclick="deleteSubmission('${s.id}')">Delete forever</button>
       </div>`;
 }
 function renderAdminList() {
@@ -5157,9 +5113,15 @@ function renderAdminList() {
     ((s.story || '') + (s.placements || '') + (s.event_category || '') + (s.event_other || '') + (s.display_name || '')).toLowerCase().includes(q));
   const cnt = document.getElementById('adm-count'); if (cnt) cnt.textContent = list.length + ' ' + (admView === 'all' ? 'total' : admView);
   const box = document.getElementById('pending-list');
-  if (!list.length) { box.innerHTML = '<p class="empty">Nothing here.</p>'; return; }
+  const binBanner = (admView === 'rejected')
+    ? `<div class="bin-banner">
+         <div>🗑 <strong>Rejected bin.</strong> Nothing here is deleted — open any item and tap <em>Back to pending</em> to restore it. Clear them for good only when you're sure.</div>
+         ${list.length ? `<button class="btn btn-sm btn-reject" onclick="emptyRejected()">Empty bin (${list.length})</button>` : ''}
+       </div>`
+    : '';
+  if (!list.length) { box.innerHTML = binBanner + '<p class="empty">Nothing here.</p>'; return; }
   if (admCompact) {
-    box.innerHTML = list.map(s => `
+    box.innerHTML = binBanner + list.map(s => `
     <div class="sub-row">
       <div class="sub-row-head" onclick="toggleSub('${s.id}')">
         ${subHeaderPill(s)}
@@ -5169,8 +5131,8 @@ function renderAdminList() {
         <span class="sub-row-caret">▾</span>
       </div>
       <div class="sub-row-quick">
-        ${s.status !== 'approved' ? `<button class="btn btn-sm btn-approve" onclick="event.stopPropagation();setStatus('${s.id}','approved')">Approve</button>` : ''}
-        ${s.status !== 'rejected' ? `<button class="btn btn-sm btn-reject" onclick="event.stopPropagation();setStatus('${s.id}','rejected')">Reject</button>` : ''}
+        ${s.status !== 'approved' ? `<button class="btn btn-sm btn-approve" onclick="event.stopPropagation();setStatus('${s.id}','approved','${s.status}')">Approve</button>` : ''}
+        ${s.status !== 'rejected' ? `<button class="btn btn-sm btn-reject" onclick="event.stopPropagation();setStatus('${s.id}','rejected','${s.status}')">Reject</button>` : ''}
       </div>
       <div class="sub-row-full" id="subfull-${s.id}" style="display:none;">
         ${subDetail(s)}
@@ -5178,7 +5140,7 @@ function renderAdminList() {
       </div>
     </div>`).join('');
   } else {
-    box.innerHTML = list.map(s => `
+    box.innerHTML = binBanner + list.map(s => `
     <div class="sub-card">
       ${subHeaderPill(s)}
       <span class="pill" style="background:transparent;border:1px solid var(--border-strong);color:var(--text-muted);">${esc(s.status)}</span>
@@ -5189,15 +5151,39 @@ function renderAdminList() {
 }
 
 async function deleteSubmission(id) {
-  if (!confirm('Permanently delete this submission?')) return;
+  if (!confirm('Permanently delete this submission? This cannot be undone.')) return;
   await db.from('research_submissions').delete().eq('id', id);
   loadAdminData();
 }
 
-async function setStatus(id, status) {
-  await db.from('research_submissions').update({ status }).eq('id', id);
+async function emptyRejected() {
+  const rejected = admAll.filter(s => s.status === 'rejected');
+  if (!rejected.length) return;
+  if (!confirm(`Permanently delete all ${rejected.length} rejected submission(s)? This empties the bin for good and cannot be undone.`)) return;
+  for (const s of rejected) { await db.from('research_submissions').delete().eq('id', s.id); }
   loadAdminData();
 }
+
+async function setStatus(id, status, prevStatus) {
+  await db.from('research_submissions').update({ status }).eq('id', id);
+  await loadAdminData();
+  if (prevStatus && prevStatus !== status) {
+    const verb = status === 'rejected' ? 'Moved to the bin' : status === 'approved' ? 'Approved' : 'Moved back to pending';
+    showAdmToast(verb + ' — not deleted.', 'Undo', () => setStatus(id, prevStatus, status));
+  }
+}
+
+let _admToastTimer = null;
+function showAdmToast(msg, actionLabel, actionFn) {
+  const t = document.getElementById('adm-toast');
+  if (!t) return;
+  window._admToastAction = actionFn || null;
+  t.innerHTML = '<span>' + esc(msg) + '</span>' + (actionLabel ? '<button class="adm-toast-btn" onclick="(window._admToastAction&&window._admToastAction());hideAdmToast();">' + esc(actionLabel) + '</button>' : '');
+  t.classList.add('show');
+  if (_admToastTimer) clearTimeout(_admToastTimer);
+  _admToastTimer = setTimeout(hideAdmToast, 6000);
+}
+function hideAdmToast() { const t = document.getElementById('adm-toast'); if (t) t.classList.remove('show'); }
 let editingNoteId = null;
 
 async function publishNote() {
