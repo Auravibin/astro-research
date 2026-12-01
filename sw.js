@@ -1,6 +1,16 @@
-const CACHE = 'solstere-v53';
+const CACHE = 'solstere-v56';
 
-self.addEventListener('install', e => { self.skipWaiting(); });
+// Precache the home-screen icons so iOS/Android always have the star instantly
+// (prevents the fallback "S" icon when the network is slow at install time).
+const PRECACHE = [
+  '/apple-touch-icon.png', '/favicon.ico', '/manifest.json',
+  '/img/icon-192.png', '/img/icon-512.png', '/img/favicon-32.png', '/img/favicon-16.png'
+];
+
+self.addEventListener('install', e => {
+  self.skipWaiting();
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(PRECACHE).catch(() => {})));
+});
 
 self.addEventListener('message', e => {
   if (e.data === 'skip-waiting') self.skipWaiting();
