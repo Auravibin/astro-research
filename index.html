@@ -2154,7 +2154,9 @@
   <div class="acc-body">Only service messages (like a password reset) unless you tick the optional box at signup to hear from Aura. If you do opt in, you'll get occasional astrology updates and offers — and you can unsubscribe any time. Your email is never shared or sold.</div>
 
   <div class="acc-head" onclick="acc(this)"><h3>Can I put the planetary hours on my home or lock screen?</h3><span class="acc-arrow">↓</span></div>
-  <div class="acc-body">Yes! You can have your <strong>planetary power</strong> right on your home screen and lock screen. Phone widgets can only come from a native app, so the trick is a free Apple app called <strong>Scriptable</strong> — a quick one-time setup:<br><br>
+  <div class="acc-body">Yes! Here's how on each kind of phone.<br><br>
+  <strong>📱 iPhone — a live widget on your home &amp; lock screen.</strong><br>
+  Phone widgets can only come from a native app, so the trick is a free Apple app called <strong>Scriptable</strong> — a quick one-time setup:<br><br>
   1. Install <strong>Scriptable</strong> from the App Store (free).<br>
   2. Pick your look and tap to copy it:<br>
   <button onclick="copyPhWidget('plum')" id="ph-copy-plum" class="btn btn-sm" style="margin:0.3rem 0.3rem 0.3rem 0;">📋 Copy the moody plum version</button>
@@ -2162,7 +2164,9 @@
   Then open Scriptable, tap <strong>+</strong>, paste it in, name it <strong>"Solstere Hours,"</strong> and tap Done. Allow location when asked.<br>
   3. <strong>Home screen:</strong> long-press your home screen → <strong>+</strong> → Scriptable → pick a size → Add. Then long-press the widget → Edit Widget → choose "Solstere Hours."<br>
   4. <strong>Lock screen:</strong> long-press your lock screen → Customize → tap a widget slot → Scriptable → "Solstere Hours." For the fullest view (current hour <em>plus</em> the planets ahead), use a <strong>wide rectangular slot</strong> below the clock; the small inline and round slots show a compact one-line glance.<br><br>
-  It shows the ruling <strong>planetary day</strong>, the current planetary hour and its time, and the planets of the hours ahead — updating through the day, wherever you are.</div>
+  It shows the ruling <strong>planetary day</strong>, the current planetary hour and its time, and the planets of the hours ahead — updating through the day, wherever you are.<br><br>
+  <strong>🤖 Android — one tap to your planetary hours.</strong><br>
+  Open Solstere in Chrome, tap the <strong>⋮</strong> menu → <strong>Add to Home screen</strong>. Tapping the Solstere icon takes you <em>straight to your live planetary hours</em> — one tap to the current hour, wherever you are. (A full self-updating Android widget is on the way.)</div>
 
   <div class="acc-head" onclick="acc(this)"><h3>Do I need my birth time to use it?</h3><span class="acc-arrow">↓</span></div>
   <div class="acc-body">No. Your birth time and birth place are always optional. You can use the Learn library, the calendar, the quotes, and the Placements library without entering any personal data at all. Birth details only power your own private features — and you can delete them any time.</div>
@@ -5806,7 +5810,7 @@ if (!data) {
       // square widget: big current hour, centered
       w.addSpacer();
       const hg = w.addText(GLYPH[cur.ruler]); hg.centerAlignText(); hg.font = Font.systemFont(gSize(cur.ruler,30)); hg.textColor = PINK;
-      const hw = w.addText(cur.ruler); hw.centerAlignText(); hw.font = serifB(22); hw.textColor = WHITE;
+      const hw = w.addText(cur.ruler); hw.centerAlignText(); hw.font = serifB(22); hw.textColor = WHITE; hw.lineLimit = 1; hw.minimumScaleFactor = 0.6;
       const t = w.addText(fmt(cur.start).replace(/ (AM|PM)/,"") + "–" + fmt(cur.end).replace(/ (AM|PM)/,"")); t.centerAlignText(); t.font = Font.systemFont(11); t.textColor = PINKL;
       w.addSpacer(7);
       const sbar = w.addImage(progressBar(frac, 118, 5, new Color(THEME==="pink"?"#3a1430":"#ffffff", THEME==="pink"?0.12:0.16), TH.pinkL, TH.pink));
@@ -5830,7 +5834,7 @@ if (!data) {
       const hero = w.addStack(); hero.centerAlignContent();
       const hg = hero.addText(GLYPH[cur.ruler]); hg.textColor = PINK; hg.font = Font.systemFont(gSize(cur.ruler,30));
       hero.addSpacer(8);
-      const hw = hero.addText(cur.ruler); hw.textColor = WHITE; hw.font = serifB(34);
+      const hw = hero.addText(cur.ruler); hw.textColor = WHITE; hw.font = serifB(34); hw.lineLimit = 1; hw.minimumScaleFactor = 0.6;
       hero.addSpacer();
       const tm = hero.addText(fmt(cur.start) + "–" + fmt(cur.end)); tm.textColor = PINKL; tm.font = Font.semiboldSystemFont(16);
 
