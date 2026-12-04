@@ -572,6 +572,39 @@
   .splash-star { font-size: 54px; color: var(--accent); animation: splashPulse 1.6s ease-in-out infinite; text-shadow: 0 0 22px rgba(229,8,126,0.5); }
   .splash-word { font-family: 'Cormorant Garamond', serif; font-size: 30px; font-weight: 600; letter-spacing: 0.04em; color: var(--text-primary); opacity: 0.9; }
   @keyframes splashPulse { 0%,100% { transform: scale(1); opacity: 0.85; } 50% { transform: scale(1.12); opacity: 1; } }
+  /* Planetary hours — compact light bar that expands */
+  .phours-bar { background: var(--pill-bg); border: 1px solid var(--border); border-radius: 16px; padding: 0.7rem 0.9rem; margin-bottom: 1.1rem; }
+  .ph-bar-head { display: flex; align-items: center; gap: 0.6rem; cursor: pointer; }
+  .ph-bar-title { font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); font-weight: 600; white-space: nowrap; }
+  .ph-bar-now { flex: 1; text-align: right; font-size: 12.5px; color: var(--text-primary); font-weight: 500; }
+  .ph-chev { color: var(--text-muted); font-size: 13px; width: 12px; text-align: center; }
+  .ph-strip { display: flex; justify-content: space-between; gap: 0.3rem; margin-top: 0.6rem; }
+  .ph-strip .ph-h { display: flex; flex-direction: column; align-items: center; gap: 2px; flex: 1; }
+  .ph-strip .ph-h .g { font-size: 16px; color: var(--text-secondary); }
+  .ph-strip .ph-h .t { font-size: 8.5px; color: var(--text-muted); }
+  .ph-strip .ph-h.active .g, .ph-strip .ph-h.active .t { color: var(--accent); font-weight: 600; }
+  .ph-full { margin-top: 0.8rem; padding-top: 0.8rem; border-top: 1px solid var(--border); }
+  .ph-full-top { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; justify-content: center; font-size: 11.5px; color: var(--text-secondary); margin-bottom: 0.5rem; }
+  .ph-full-top .ph-day { color: var(--gold); font-weight: 600; }
+  .ph-row { display: flex; align-items: center; justify-content: space-between; padding: 0.4rem 0.1rem; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--text-secondary); }
+  .ph-row.active { color: var(--accent); font-weight: 600; }
+  .ph-row .ph-r-l { display: inline-flex; align-items: center; gap: 0.5rem; }
+  .ph-row .ph-r-g { font-size: 15px; }
+  .ph-loc-btn { background: none; border: none; color: var(--accent); font-size: 11px; cursor: pointer; text-decoration: underline; padding: 0; }
+  .ph-micro { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; font-size: 10.5px; color: var(--text-muted); margin-bottom: 0.5rem; }
+  .ph-rec-now { display: flex; align-items: center; gap: 0.7rem; background: var(--bg-card-deep); border-radius: 12px; padding: 0.7rem 0.9rem; margin-bottom: 0.8rem; }
+  .ph-rec-g { font-size: 24px; color: var(--accent); flex-shrink: 0; }
+  .ph-rec-h { display: block; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); }
+  .ph-rec-t { display: block; font-size: 13.5px; color: var(--text-primary); margin-top: 2px; }
+  .ph-row .ph-r-l { align-items: flex-start; }
+  .ph-r-txt { display: inline-flex; flex-direction: column; }
+  .ph-r-name { font-weight: 500; color: var(--text-primary); }
+  .ph-r-rec { font-size: 10.5px; color: var(--text-muted); margin-top: 1px; }
+  .ph-r-time { white-space: nowrap; align-self: flex-start; font-variant-numeric: tabular-nums; }
+  .ph-row.active .ph-r-name { color: var(--accent); }
+  /* About — origin story block */
+  .origin-block { background: linear-gradient(160deg, var(--bg-card), var(--bg-card-deep)); border-left: 3px solid var(--accent); border-radius: 14px; padding: 1.1rem 1.3rem; margin: 0.4rem 0 1.4rem; font-style: italic; }
+  .origin-label { font-family: 'Cormorant Garamond', serif; font-style: normal; font-size: 18px; font-weight: 600; color: var(--gold); margin-bottom: 0.6rem; }
   .ml-rx-summary { margin-top: 2rem; }
   @media (max-width: 480px) {
     .moonlight-year { font-size: 56px; }
@@ -1810,6 +1843,7 @@
   </div>
 
   <div id="glow-today-view">
+    <div id="planetary-hours" class="phours-bar" style="display:none;"></div>
     <div id="glow-quote" class="glow-quote-card"></div>
     <div id="flow-today" class="flow-sky-card"></div>
 
@@ -1876,6 +1910,7 @@
         <button class="btn" onclick="saveFlow()" style="flex:1;">Save</button>
         <button class="btn btn-ghost" onclick="closeFlowModal()">Close</button>
       </div>
+      <button class="btn btn-ghost" id="flow-delete-btn" onclick="deleteFlowCurrent()" style="display:none;width:100%;margin-top:0.5rem;color:#c0392b;border-color:rgba(192,57,43,0.35);">🗑 Delete this day's entry</button>
       <div class="msg" id="flow-msg"></div>
       <p style="font-size:11px;color:var(--text-muted);font-weight:300;line-height:1.5;margin-top:0.6rem;">General wellness tracking, not medical advice. Every body is different — a doctor knows yours. Private to you.</p>
     </div>
@@ -2055,6 +2090,19 @@
   There are a few places to live here. <strong>Learn</strong> — a library that explains astrology the way it should have been explained to you the first time. <strong>Glow</strong> — a daily ritual built around a quote and a living astrological calendar, so you can flow with the real sky instead of a generic feed. <strong>Patterns</strong> — a community research space where we test astrological ideas against real, anonymized data, together. <strong>Placements</strong> — a deep reference library you can look up any placement in and read it in full. And <strong>Notes</strong> — your own private space to track charts, save terms, and keep what's yours.<br><br>
   And it's alive. Solstere is a <strong>constantly growing resource</strong> — new lessons, placements, and research are added all the time, and the Patterns library grows sharper the more our collective knowledge pieces the links together. What you see today is a fraction of where it's going.<br><br>
   Solstere is <strong>Aura's</strong> (Aura Vibin) brain baby — an evolutionary astrologer based in Montreal. It's built by her, from her own study, her own voice, and years of practice. Every interpretation, lesson, and placement description here comes from her. The astronomy is fact; the way it's taught is the craft.<br><br>
+
+  <div class="origin-block">
+    <div class="origin-label">✦ The origin story</div>
+    Before it was Solstere, it was going to be called <strong><em>Seshat</em></strong> — the ancient Egyptian goddess of writing, record-keeping, measurement, and time. The moment I learned who she was, it clicked: a keeper of records was exactly what I was trying to build.<br><br>
+    It started on TikTok Live. I'd be doing readings for hours, and the same patterns kept surfacing — person after person, the same placements telling the same stories. And honestly, my soul ached watching all of it disappear the moment the live ended. All that data, all those patterns, <em>gone</em>. I kept thinking: we need a place to preserve this. Forever.<br><br>
+    The name evolved — <strong>Solstere</strong> felt more aligned with the heart of the brand, <em>knowing yourself through the stars</em> — but I kept a mythology corner to honor Seshat, because she's the reason this exists. <span style="color:var(--accent);">— Aura</span>
+  </div>
+
+  <div class="origin-block" style="font-style:normal;border-left-color:var(--gold);">
+    <div class="origin-label" style="color:var(--accent);">⟡ In honor of Seshat</div>
+    <strong>Seshat</strong> was the ancient Egyptian goddess of <strong>writing, record-keeping, measurement, and time</strong> — the one who kept the sacred records and measured the heavens. She's the patron spirit of this whole project. Everything here is, at its core, an act of keeping the records: preserving patterns, measuring the sky, and holding knowledge so it isn't lost. Solstere carries her torch.
+  </div>
+
   <strong>A note on how to use it:</strong> astrology here is a language for self-understanding and reflection — a mirror, not a map of fate. Take what resonates, question what doesn't, and never hand your decisions over to the stars. You're the one living the life.<br><br>
   Want to go deeper, book a reading, or work with Aura directly? <a href="https://www.auravibin.com" target="_blank" rel="noopener" style="color:var(--accent);">auravibin.com</a>
   </div>
@@ -2104,6 +2152,17 @@
 
   <div class="acc-head" onclick="acc(this)"><h3>Will you email me?</h3><span class="acc-arrow">↓</span></div>
   <div class="acc-body">Only service messages (like a password reset) unless you tick the optional box at signup to hear from Aura. If you do opt in, you'll get occasional astrology updates and offers — and you can unsubscribe any time. Your email is never shared or sold.</div>
+
+  <div class="acc-head" onclick="acc(this)"><h3>Can I put the planetary hours on my home or lock screen?</h3><span class="acc-arrow">↓</span></div>
+  <div class="acc-body">Yes! You can have your <strong>planetary power</strong> right on your home screen and lock screen. Phone widgets can only come from a native app, so the trick is a free Apple app called <strong>Scriptable</strong> — a quick one-time setup:<br><br>
+  1. Install <strong>Scriptable</strong> from the App Store (free).<br>
+  2. Pick your look and tap to copy it:<br>
+  <button onclick="copyPhWidget('plum')" id="ph-copy-plum" class="btn btn-sm" style="margin:0.3rem 0.3rem 0.3rem 0;">📋 Copy the moody plum version</button>
+  <button onclick="copyPhWidget('pink')" id="ph-copy-pink" class="btn btn-sm" style="margin:0.3rem 0;">📋 Copy the light-pink version</button><br>
+  Then open Scriptable, tap <strong>+</strong>, paste it in, name it <strong>"Solstere Hours,"</strong> and tap Done. Allow location when asked.<br>
+  3. <strong>Home screen:</strong> long-press your home screen → <strong>+</strong> → Scriptable → pick a size → Add. Then long-press the widget → Edit Widget → choose "Solstere Hours."<br>
+  4. <strong>Lock screen:</strong> long-press your lock screen → Customize → tap a widget slot → Scriptable → "Solstere Hours." For the fullest view (current hour <em>plus</em> the planets ahead), use a <strong>wide rectangular slot</strong> below the clock; the small inline and round slots show a compact one-line glance.<br><br>
+  It shows the ruling <strong>planetary day</strong>, the current planetary hour and its time, and the planets of the hours ahead — updating through the day, wherever you are.</div>
 
   <div class="acc-head" onclick="acc(this)"><h3>Do I need my birth time to use it?</h3><span class="acc-arrow">↓</span></div>
   <div class="acc-body">No. Your birth time and birth place are always optional. You can use the Learn library, the calendar, the quotes, and the Placements library without entering any personal data at all. Birth details only power your own private features — and you can delete them any time.</div>
@@ -3659,6 +3718,144 @@ function lunToCalendar(){
   try { flowOpenDay(iso); } catch(e){}
 }
 
+// ===== Planetary (Chaldean) hours — computed live from the Sun's position =====
+const PH_CHALDEAN = ['Saturn','Jupiter','Mars','Sun','Venus','Mercury','Moon'];
+const PH_DAYRULER = ['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn']; // getDay() 0..6
+const PH_DEFAULT = { lat: 45.5019, lng: -73.5674, label: 'Montréal', def: true };
+const PLANET_REC = {
+  Sun: 'Shine — lead, create, be seen.',
+  Moon: 'Soften — rest, reflect, tend to home & feelings.',
+  Mercury: 'Think & speak — write, study, send it, make the plan.',
+  Venus: 'Connect — love, beauty, pleasure, self-care, money.',
+  Mars: 'Act — tackle the hard thing, move your body, assert.',
+  Jupiter: 'Expand — make the big ask, learn, be generous, say yes.',
+  Saturn: 'Build — focus, finish, organize, set boundaries.'
+};
+let PH_GEO = null, PH_TIMER = null;
+
+function phSunEvents(y, mo, da, lat, lng, tzMin) {
+  const rad = Math.PI/180, deg = 180/Math.PI;
+  const jday = (Date.UTC(y, mo, da)/86400000) + 2440587.5;
+  const jc = (jday - 2451545)/36525;
+  const L = (280.46646 + jc*(36000.76983 + jc*0.0003032)) % 360;
+  const M = 357.52911 + jc*(35999.05029 - 0.0001537*jc);
+  const e = 0.016708634 - jc*(0.000042037 + 0.0000001267*jc);
+  const C = Math.sin(rad*M)*(1.914602 - jc*(0.004817+0.000014*jc)) + Math.sin(rad*2*M)*(0.019993-0.000101*jc) + Math.sin(rad*3*M)*0.000289;
+  const sal = L + C - 0.00569 - 0.00478*Math.sin(rad*(125.04-1934.136*jc));
+  const mo2 = 23 + (26 + ((21.448 - jc*(46.815 + jc*(0.00059 - jc*0.001813))))/60)/60;
+  const oc = mo2 + 0.00256*Math.cos(rad*(125.04-1934.136*jc));
+  const dec = deg*Math.asin(Math.sin(rad*oc)*Math.sin(rad*sal));
+  const vy = Math.pow(Math.tan(rad*oc/2), 2);
+  const eq = 4*deg*(vy*Math.sin(2*rad*L) - 2*e*Math.sin(rad*M) + 4*e*vy*Math.sin(rad*M)*Math.cos(2*rad*L) - 0.5*vy*vy*Math.sin(4*rad*L) - 1.25*e*e*Math.sin(2*rad*M));
+  const haArg = Math.cos(rad*90.833)/(Math.cos(rad*lat)*Math.cos(rad*dec)) - Math.tan(rad*lat)*Math.tan(rad*dec);
+  if (haArg < -1 || haArg > 1) return null; // polar day/night — no sunrise/set
+  const ha = deg*Math.acos(haArg);
+  const noon = 720 - 4*lng - eq; // minutes UTC
+  return { sunrise: noon - ha*4 + tzMin, sunset: noon + ha*4 + tzMin };
+}
+function phFmt(min){ min=((min%1440)+1440)%1440; let h=Math.floor(min/60), m=Math.round(min%60); if(m===60){m=0;h=(h+1)%24;} const ap=h<12?'AM':'PM'; let hh=h%12; if(hh===0)hh=12; return hh+':'+String(m).padStart(2,'0')+' '+ap; }
+function phSeq(sr, ss, baseWeekday, night, nextSr){
+  const start = (PH_CHALDEAN.indexOf(PH_DAYRULER[baseWeekday]) + (night?12:0)) % 7;
+  const a = night ? ss : sr, b = night ? nextSr : ss, len = (b-a)/12, out=[];
+  for (let i=0;i<12;i++) out.push({ ruler: PH_CHALDEAN[(start+i)%7], start: a+i*len, end: a+(i+1)*len, night });
+  return out;
+}
+function phBuild(now, lat, lng){
+  const tzMin = -now.getTimezoneOffset();
+  const y=now.getFullYear(), mo=now.getMonth(), da=now.getDate();
+  const today = phSunEvents(y, mo, da, lat, lng, tzMin);
+  if (!today) return null;
+  const nowMin = now.getHours()*60 + now.getMinutes() + now.getSeconds()/60;
+  let hours, dayWeekday;
+  if (nowMin < today.sunrise) {
+    const yd = new Date(y, mo, da-1);
+    const yEv = phSunEvents(yd.getFullYear(), yd.getMonth(), yd.getDate(), lat, lng, tzMin);
+    if (!yEv) return null;
+    dayWeekday = yd.getDay();
+    hours = phSeq(null, yEv.sunset-1440, dayWeekday, true, today.sunrise);
+  } else {
+    const nd = new Date(y, mo, da+1);
+    const nEv = phSunEvents(nd.getFullYear(), nd.getMonth(), nd.getDate(), lat, lng, tzMin);
+    if (!nEv) return null;
+    dayWeekday = now.getDay();
+    hours = phSeq(today.sunrise, today.sunset, dayWeekday, false).concat(phSeq(today.sunrise, today.sunset, dayWeekday, true, nEv.sunrise+1440));
+  }
+  const cur = hours.find(h => nowMin>=h.start && nowMin<h.end) || hours[hours.length-1];
+  return { today, hours, cur, dayRuler: PH_DAYRULER[dayWeekday] };
+}
+let PH_OPEN = false;
+function phToggle(){ PH_OPEN = !PH_OPEN; renderPlanetaryHours(); }
+function renderPlanetaryHours(){
+  const box = document.getElementById('planetary-hours');
+  if (!box) return;
+  const geo = PH_GEO || PH_DEFAULT;
+  const data = phBuild(new Date(), geo.lat, geo.lng);
+  if (!data) { box.style.display='none'; return; }
+  box.style.display = 'block';
+  const { today, hours, cur, dayRuler } = data;
+  const idx = hours.indexOf(cur);
+  const rec = (PLANET_REC[cur.ruler]) || '';
+  // COMPACT: sunrise/sunset + location on top, then title + current hour, then glyph strip
+  const strip = hours.slice(idx, idx+6).map((h,i) =>
+    '<div class="ph-h'+(i===0?' active':'')+'"><span class="g">'+glyph(h.ruler)+'</span><span class="t">'+phFmt(h.start)+'</span></div>').join('');
+  let html =
+    '<div class="ph-micro"><span>☀ '+phFmt(today.sunrise).replace(/ (AM|PM)/,'')+' · ☾ '+phFmt(today.sunset).replace(/ (AM|PM)/,'')+'</span><span>📍 '+esc(geo.label||'Your location')+'</span></div>' +
+    '<div class="ph-bar-head" onclick="phToggle()">' +
+      '<span class="ph-bar-title">✦ Planetary hours</span>' +
+      '<span class="ph-bar-now">'+glyph(cur.ruler)+' '+cur.ruler+' · '+phFmt(cur.start)+'–'+phFmt(cur.end)+'</span>' +
+      '<span class="ph-chev">'+(PH_OPEN?'⌃':'⌄')+'</span>' +
+    '</div>' +
+    '<div class="ph-strip">'+strip+'</div>';
+  if (PH_OPEN) {
+    const recCard = rec ? '<div class="ph-rec-now"><span class="ph-rec-g">'+glyph(cur.ruler)+'</span><span><span class="ph-rec-h">'+cur.ruler+' hour · now</span><span class="ph-rec-t">'+esc(rec)+'</span></span></div>' : '';
+    const allRows = hours.map(h => {
+      const r = PLANET_REC[h.ruler] || '';
+      return '<div class="ph-row'+(h===cur?' active':'')+'">' +
+        '<span class="ph-r-l"><span class="ph-r-g">'+glyph(h.ruler)+'</span><span class="ph-r-txt"><span class="ph-r-name">'+h.ruler+(h.night?' <span style="opacity:.55">· night</span>':'')+'</span>'+(r?'<span class="ph-r-rec">'+esc(r)+'</span>':'')+'</span></span>' +
+        '<span class="ph-r-time">'+phFmt(h.start)+'–'+phFmt(h.end)+'</span></div>';
+    }).join('');
+    const locLine = geo.def
+      ? '<button class="ph-loc-btn" onclick="phAskLocation()">📍 '+geo.label+' — tap to use your location</button>'
+      : '<span style="font-size:10.5px;color:var(--text-muted);">📍 '+esc(geo.label||'Your location')+' · <button class="ph-loc-btn" onclick="phAskLocation()">update</button></span>';
+    html +=
+      '<div class="ph-full">' + recCard +
+        '<div class="ph-full-top"><span>☀︎ Sunrise '+phFmt(today.sunrise)+'</span><span>☾︎ Sunset '+phFmt(today.sunset)+'</span><span class="ph-day">'+glyph(dayRuler)+' '+dayRuler+' Day</span></div>' +
+        '<div class="ph-rows">'+allRows+'</div>' +
+        '<div style="text-align:center;margin-top:0.7rem;">'+locLine+'</div>' +
+      '</div>';
+  }
+  box.innerHTML = html;
+}
+function phAskLocation(){
+  if (!navigator.geolocation) { alert('Location is not available on this device.'); return; }
+  navigator.geolocation.getCurrentPosition(
+    p => { PH_GEO = { lat:p.coords.latitude, lng:p.coords.longitude, label:'Your location', def:false }; try{ localStorage.setItem('avr-geo', JSON.stringify(PH_GEO)); }catch(e){} renderPlanetaryHours(); },
+    () => {},
+    { timeout:8000, maximumAge:3600000 }
+  );
+}
+function phFallbackCopy(txt, done){
+  try { const ta=document.createElement('textarea'); ta.value=txt; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.focus(); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); if(done) done(true); }
+  catch(e){ if(done) done(false); }
+}
+function copyPhWidget(theme){
+  const src = document.getElementById('ph-widget-src'); if (!src) return;
+  let txt = src.textContent.trim();
+  if (theme === 'pink') txt = txt.replace('const THEME = "plum";', 'const THEME = "pink";');
+  const btnId = theme === 'pink' ? 'ph-copy-pink' : 'ph-copy-plum';
+  const label = theme === 'pink' ? '📋 Copy the light-pink version' : '📋 Copy the moody plum version';
+  const done = (ok) => { const b=document.getElementById(btnId); if(b){ b.textContent = ok ? '✓ Copied — paste into Scriptable' : 'Couldn’t copy — long-press to select'; setTimeout(()=>{ b.textContent=label; }, 3500); } };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(()=>done(true)).catch(()=>phFallbackCopy(txt, done));
+  } else { phFallbackCopy(txt, done); }
+}
+function phInit(){
+  try { const s = localStorage.getItem('avr-geo'); if (s) PH_GEO = JSON.parse(s); } catch(e){}
+  renderPlanetaryHours();
+  if (PH_TIMER) clearInterval(PH_TIMER);
+  PH_TIMER = setInterval(renderPlanetaryHours, 60000);
+}
+
 function renderRetrogrades(){
   const box = document.getElementById('glow-retro-view');
   if (!box) return;
@@ -4375,11 +4572,25 @@ function saveFlow() {
   setTimeout(closeFlowModal, 600);
 }
 function deleteFlow(k) {
-  if (!confirm('Delete this day\'s entry?')) return;
+  if (!confirm('Delete this day\'s entry? This removes the energy, mood, cycle, and note you logged for this day.')) return;
   delete FLOW[k];
   localStorage.setItem('avr-flow', JSON.stringify(FLOW));
   markLocalChange();
   renderFlowList();
+  renderFlowCal();
+}
+function deleteFlowCurrent() {
+  const k = flowKey(flowDate);
+  if (!FLOW[k]) { closeFlowModal(); return; }
+  if (!confirm('Delete this day\'s entry? This removes the energy, mood, cycle, and note you logged for this day.')) return;
+  delete FLOW[k];
+  localStorage.setItem('avr-flow', JSON.stringify(FLOW));
+  flowDraft = {};
+  markLocalChange();
+  renderFlowList();
+  renderFlowCal();
+  renderFlowToday();
+  closeFlowModal();
 }
 function renderFlowList() { const _l=document.getElementById('flow-list'); if(!_l) return renderFlowLegend();
   const keys = Object.keys(FLOW).filter(k => FLOW[k] && (FLOW[k].energy || (FLOW[k].moods&&FLOW[k].moods.length) || FLOW[k].note)).sort().reverse();
@@ -4499,6 +4710,10 @@ function flowOpenDay(k) {
       sumEl.style.display = 'block';
     } else { sumEl.style.display = 'none'; }
   }
+  // show the delete button only when this day actually has a saved entry
+  const hasEntry = !!(e && (e.energy || (e.moods&&e.moods.length) || (e.moves&&e.moves.length) || e.note || (e.period&&e.period.length)));
+  const delBtn = document.getElementById('flow-delete-btn');
+  if (delBtn) delBtn.style.display = hasEntry ? 'block' : 'none';
   renderEnergyRow();
   document.getElementById('flow-day-modal').style.display = 'flex';
   document.body.style.overflow = 'hidden';
@@ -5363,6 +5578,9 @@ function logoTap() {
   loadGlossaryFromDB();
   showTab('flow');   // open on the Glow tab (calendar + quote) by default
   hideSplash();      // content is on screen — fade the launch splash
+  if (location.hash === '#hours') PH_OPEN = true;   // deep link (solstere.com/#hours): open straight to planetary hours
+  phInit();          // start the live planetary-hours clock
+  if (location.hash === '#hours') { const el = document.getElementById('planetary-hours'); if (el) setTimeout(() => el.scrollIntoView({ behavior:'smooth', block:'start' }), 450); }
   await refreshAccountUI();   // reflect signed-in state on load (and when landing back from the confirm-email link)
   // Keep the UI in sync on any auth change: email-confirm landing, token refresh, sign in/out.
   // Deferred with setTimeout so we never call Supabase from inside its own callback (prevents deadlocks).
@@ -5407,5 +5625,249 @@ function logoTap() {
 
 
 
+<script type="text/plain" id="ph-widget-src">
+// ============================================================
+//  SOLSTERE · Planetary Hours — Scriptable widget
+//  © 2026 Aura Vibin. Computed live from the Sun's position.
+//
+//  Works on the HOME SCREEN (small / medium) and the LOCK SCREEN
+//  (the little slots around the clock). Same script, both places.
+//  Setup steps are in the app's FAQ.
+// ============================================================
+
+// ---------- Chaldean planetary-hours engine ----------
+const GLYPH = { Sun:"☉", Moon:"☽", Mercury:"☿", Venus:"♀", Mars:"♂", Jupiter:"♃", Saturn:"♄" };
+// ☉ and ☽ render chunkier than the ♄♃♂♀☿ symbols, so give the thin ones a bigger font to match.
+const BIG_GLYPH = { Sun:true, Moon:true };
+function gSize(r, base){ return BIG_GLYPH[r] ? base : Math.round(base*1.3); }
+// Guidance line for the hour — same voice as the app.
+const PLANET_REC = {
+  Sun:'Shine — lead, create, be seen.',
+  Moon:'Soften — rest, reflect, tend to home & feelings.',
+  Mercury:'Think & speak — write, study, send it, make the plan.',
+  Venus:'Connect — love, beauty, pleasure, self-care, money.',
+  Mars:'Act — tackle the hard thing, move your body, assert.',
+  Jupiter:'Expand — make the big ask, learn, be generous, say yes.',
+  Saturn:'Build — focus, finish, organize, set boundaries.'
+};
+// Serif type (Georgia) to match Solstere's editorial voice.
+const serifB  = s => new Font("Georgia-Bold", s);
+const serifIt = s => new Font("Georgia-Italic", s);
+// Rounded progress bar drawn as an image — shows how far we are through the hour.
+function hexRGB(h){ h=h.replace('#',''); return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]; }
+function progressBar(frac, wpx, hpx, trackCol, fillHexA, fillHexB){
+  frac = Math.max(0, Math.min(1, frac));
+  const ctx = new DrawContext();
+  ctx.size = new Size(wpx, hpx); ctx.opaque = false; ctx.respectScreenScale = true;
+  const r = hpx/2;
+  const track = new Path(); track.addRoundedRect(new Rect(0,0,wpx,hpx), r, r);
+  ctx.addPath(track); ctx.setFillColor(trackCol); ctx.fillPath();
+  const fw = Math.max(hpx, wpx*frac);
+  // soft left-to-right gradient via vertical slices, rounded at both ends
+  const a = hexRGB(fillHexA), b = hexRGB(fillHexB), n = 48;
+  for (let i=0;i<n;i++){
+    const x0 = fw*i/n, x1 = fw*(i+1)/n, t = n>1 ? i/(n-1) : 0;
+    const col = new Color("#" + [0,1,2].map(k=>Math.round(a[k]+(b[k]-a[k])*t).toString(16).padStart(2,'0')).join(''));
+    const seg = new Path();
+    if (i===0 || i===n-1){ seg.addRoundedRect(new Rect(x0,0,Math.max(1,x1-x0),hpx), r, r); }
+    else { seg.addRect(new Rect(x0,0,Math.max(1,x1-x0)+0.5,hpx)); }
+    ctx.addPath(seg); ctx.setFillColor(col); ctx.fillPath();
+  }
+  return ctx.getImage();
+}
+const CHALDEAN = ["Saturn","Jupiter","Mars","Sun","Venus","Mercury","Moon"];
+const DAYRULER = ["Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn"]; // getDay() 0..6
+const DEFAULT_LAT = 45.5019, DEFAULT_LNG = -73.5674; // Montréal fallback
+
+function sunEvents(y, mo, da, lat, lng, tzMin) {
+  const rad = Math.PI/180, deg = 180/Math.PI;
+  const jday = (Date.UTC(y, mo, da)/86400000) + 2440587.5;
+  const jc = (jday - 2451545)/36525;
+  const L = (280.46646 + jc*(36000.76983 + jc*0.0003032)) % 360;
+  const M = 357.52911 + jc*(35999.05029 - 0.0001537*jc);
+  const e = 0.016708634 - jc*(0.000042037 + 0.0000001267*jc);
+  const C = Math.sin(rad*M)*(1.914602 - jc*(0.004817+0.000014*jc)) + Math.sin(rad*2*M)*(0.019993-0.000101*jc) + Math.sin(rad*3*M)*0.000289;
+  const sal = L + C - 0.00569 - 0.00478*Math.sin(rad*(125.04-1934.136*jc));
+  const mo2 = 23 + (26 + ((21.448 - jc*(46.815 + jc*(0.00059 - jc*0.001813))))/60)/60;
+  const oc = mo2 + 0.00256*Math.cos(rad*(125.04-1934.136*jc));
+  const dec = deg*Math.asin(Math.sin(rad*oc)*Math.sin(rad*sal));
+  const vy = Math.pow(Math.tan(rad*oc/2), 2);
+  const eq = 4*deg*(vy*Math.sin(2*rad*L) - 2*e*Math.sin(rad*M) + 4*e*vy*Math.sin(rad*M)*Math.cos(2*rad*L) - 0.5*vy*vy*Math.sin(4*rad*L) - 1.25*e*e*Math.sin(2*rad*M));
+  const haArg = Math.cos(rad*90.833)/(Math.cos(rad*lat)*Math.cos(rad*dec)) - Math.tan(rad*lat)*Math.tan(rad*dec);
+  if (haArg < -1 || haArg > 1) return null;
+  const ha = deg*Math.acos(haArg);
+  const noon = 720 - 4*lng - eq;
+  return { sunrise: noon - ha*4 + tzMin, sunset: noon + ha*4 + tzMin };
+}
+function fmt(min){ min=((min%1440)+1440)%1440; let h=Math.floor(min/60), m=Math.round(min%60); if(m===60){m=0;h=(h+1)%24;} const ap=h<12?"AM":"PM"; let hh=h%12; if(hh===0)hh=12; return hh+":"+String(m).padStart(2,"0")+" "+ap; }
+function seq(a, b, baseWeekday, night){
+  const start = (CHALDEAN.indexOf(DAYRULER[baseWeekday]) + (night?12:0)) % 7;
+  const len = (b-a)/12, out=[];
+  for (let i=0;i<12;i++) out.push({ ruler: CHALDEAN[(start+i)%7], start: a+i*len, end: a+(i+1)*len, night });
+  return out;
+}
+function build(now, lat, lng){
+  const tzMin = -now.getTimezoneOffset();
+  const y=now.getFullYear(), mo=now.getMonth(), da=now.getDate();
+  const today = sunEvents(y, mo, da, lat, lng, tzMin);
+  if (!today) return null;
+  const nowMin = now.getHours()*60 + now.getMinutes() + now.getSeconds()/60;
+  let hours, dayWeekday;
+  if (nowMin < today.sunrise) {
+    const yd = new Date(y, mo, da-1);
+    const yEv = sunEvents(yd.getFullYear(), yd.getMonth(), yd.getDate(), lat, lng, tzMin);
+    if (!yEv) return null;
+    dayWeekday = yd.getDay();
+    hours = seq(yEv.sunset-1440, today.sunrise, dayWeekday, true);
+  } else {
+    const nd = new Date(y, mo, da+1);
+    const nEv = sunEvents(nd.getFullYear(), nd.getMonth(), nd.getDate(), lat, lng, tzMin);
+    if (!nEv) return null;
+    dayWeekday = now.getDay();
+    hours = seq(today.sunrise, today.sunset, dayWeekday, false).concat(seq(today.sunset, nEv.sunrise+1440, dayWeekday, true));
+  }
+  const cur = hours.find(h => nowMin>=h.start && nowMin<h.end) || hours[hours.length-1];
+  const frac = (cur.end > cur.start) ? (nowMin - cur.start) / (cur.end - cur.start) : 0;
+  return { today, hours, cur, dayRuler: DAYRULER[dayWeekday], frac };
+}
+
+// ---------- get location + place name (GPS, with Montréal fallback) ----------
+let lat = DEFAULT_LAT, lng = DEFAULT_LNG, place = "Montréal";
+try {
+  Location.setAccuracyToThreeKilometers();
+  const loc = await Location.current();
+  if (loc && loc.latitude) {
+    lat = loc.latitude; lng = loc.longitude; place = "Your area";
+    try { const geo = await Location.reverseGeocode(lat, lng); if (geo && geo[0]) place = geo[0].locality || geo[0].administrativeArea || geo[0].name || place; } catch (e) {}
+  }
+} catch (e) { /* keep Montréal fallback */ }
+
+const data = build(new Date(), lat, lng);
+
+// ---------- THEME ----------  (change to "pink" for the light version)
+const THEME = "plum";   // "plum" = deep & moody   |   "pink" = light & bright
+const THEMES = {
+  plum: { bg:["#2a1327","#4a123b","#5e1533"], pink:"#ff5fb0", pinkL:"#ff9ed0", gold:"#e7c06a", word:"#ffffff", mute:"#caa9c0", subt:"#b592ab", glyph:"#e9d3e4" },
+  pink: { bg:["#f8e6f0","#f0d3e4"],           pink:"#e5087e", pinkL:"#e5087e", gold:"#c79a2e", word:"#3a1430", mute:"#9b7a92", subt:"#9b7a92", glyph:"#6b4a60" }
+};
+const TH = THEMES[THEME] || THEMES.plum;
+const PINK   = new Color(TH.pink);
+const PINKL  = new Color(TH.pinkL);
+const GOLD   = new Color(TH.gold);
+const WHITE  = new Color(TH.word);
+const MUTE   = new Color(TH.mute);
+const SUBT   = new Color(TH.subt);
+const GLYPHC = new Color(TH.glyph);
+
+const fam = config.widgetFamily; // null when run inside the app
+const w = new ListWidget();
+
+if (!data) {
+  w.addText("Planetary hours unavailable here.");
+} else {
+  const { today, hours, cur, dayRuler, frac } = data;
+  const idx = hours.indexOf(cur);
+  const upcoming = hours.slice(idx, idx+6);
+  const rec = PLANET_REC[cur.ruler] || '';
+
+  // On the lock screen, force glyphs to TEXT presentation (︎) so the Sun/Moon
+  // don't shrink to tiny emoji, and use one uniform size for all of them.
+  const LG = r => GLYPH[r] + "︎";
+  if (fam === "accessoryInline") {
+    // one line beside the clock: the planet of the hour + its time
+    w.addText(LG(cur.ruler) + " " + cur.ruler + " · " + fmt(cur.start).replace(/ (AM|PM)/,"") + "–" + fmt(cur.end).replace(/ (AM|PM)/,""));
+  } else if (fam === "accessoryCircular") {
+    // tiny circle: planet of the hour + the time it ends
+    w.addSpacer();
+    const c = w.addText(LG(cur.ruler)); c.font = Font.systemFont(18); c.centerAlignText();
+    const ct = w.addText(fmt(cur.end).replace(/ (AM|PM)/,"")); ct.font = Font.systemFont(9); ct.centerAlignText();
+    w.addSpacer();
+  } else if (fam === "accessoryRectangular") {
+    // current planetary hour on top, progress bar under it, then the hours ahead.
+    // (Lock-screen widgets are monochrome — iOS tints everything one colour.)
+    const a = w.addText(LG(cur.ruler) + "  " + cur.ruler + " · " + fmt(cur.start).replace(/ (AM|PM)/,"") + "–" + fmt(cur.end).replace(/ (AM|PM)/,"")); a.font = Font.boldSystemFont(14);
+    w.addSpacer(4);
+    const bar = w.addImage(progressBar(frac, 150, 4, new Color("#ffffff", 0.3), "ffffff", "ffffff"));
+    bar.imageSize = new Size(150, 4); bar.cornerRadius = 2;
+    w.addSpacer(5);
+    const row = w.addStack();
+    upcoming.slice(0,6).forEach((h,i) => { if(i>0) row.addSpacer(); const gg = row.addText(LG(h.ruler)); gg.font = Font.systemFont(16); });
+  } else {
+    // HOME SCREEN — big unmistakable current hour, themed background.
+    const small = (fam === "small");
+    const g = new LinearGradient();
+    g.colors = TH.bg.map(c => new Color(c));
+    g.locations = TH.bg.length === 3 ? [0, 0.7, 1] : [0, 1];
+    g.startPoint = new Point(0, 0); g.endPoint = new Point(1, 1);
+    w.backgroundGradient = g;
+    w.setPadding(small?12:16, small?14:20, small?12:16, small?14:20);
+
+    if (small) {
+      // square widget: big current hour, centered
+      w.addSpacer();
+      const hg = w.addText(GLYPH[cur.ruler]); hg.centerAlignText(); hg.font = Font.systemFont(gSize(cur.ruler,30)); hg.textColor = PINK;
+      const hw = w.addText(cur.ruler); hw.centerAlignText(); hw.font = serifB(22); hw.textColor = WHITE;
+      const t = w.addText(fmt(cur.start).replace(/ (AM|PM)/,"") + "–" + fmt(cur.end).replace(/ (AM|PM)/,"")); t.centerAlignText(); t.font = Font.systemFont(11); t.textColor = PINKL;
+      w.addSpacer(7);
+      const sbar = w.addImage(progressBar(frac, 118, 5, new Color(THEME==="pink"?"#3a1430":"#ffffff", THEME==="pink"?0.12:0.16), TH.pinkL, TH.pink));
+      sbar.imageSize = new Size(118, 5); sbar.cornerRadius = 2.5;
+      w.addSpacer(8);
+      const strip = w.addStack();
+      upcoming.slice(0,5).forEach((h,i) => { if(i>0) strip.addSpacer(); const gl = strip.addText(GLYPH[h.ruler]); gl.font = Font.systemFont(gSize(h.ruler,16)); gl.textColor = (i===0)?PINK:GLYPHC; });
+      w.addSpacer();
+    } else {
+      // medium / large: micro row on top, BIG current hour, then the strip
+      // micro: sunrise/sunset (left) · day ruler (center) · location (right)
+      const micro = w.addStack(); micro.centerAlignContent();
+      const sr = micro.addText("☀ " + fmt(today.sunrise).replace(/ (AM|PM)/,"") + "  ☾ " + fmt(today.sunset).replace(/ (AM|PM)/,"")); sr.textColor = MUTE; sr.font = Font.systemFont(11);
+      micro.addSpacer();
+      const dy = micro.addText(GLYPH[dayRuler] + " " + dayRuler + " day"); dy.textColor = GOLD; dy.font = Font.semiboldSystemFont(11);
+      micro.addSpacer();
+      const lc = micro.addText("📍 " + place); lc.textColor = MUTE; lc.font = Font.systemFont(11); lc.lineLimit = 1;
+
+      w.addSpacer();
+      // HERO: big glyph + planet word (left), time range (right)
+      const hero = w.addStack(); hero.centerAlignContent();
+      const hg = hero.addText(GLYPH[cur.ruler]); hg.textColor = PINK; hg.font = Font.systemFont(gSize(cur.ruler,30));
+      hero.addSpacer(8);
+      const hw = hero.addText(cur.ruler); hw.textColor = WHITE; hw.font = serifB(34);
+      hero.addSpacer();
+      const tm = hero.addText(fmt(cur.start) + "–" + fmt(cur.end)); tm.textColor = PINKL; tm.font = Font.semiboldSystemFont(16);
+
+      // guidance line — the app's voice, gold serif italic
+      w.addSpacer(6);
+      const gl = w.addText(rec); gl.textColor = GOLD; gl.font = serifIt(13); gl.lineLimit = 1; gl.minimumScaleFactor = 0.7;
+
+      // progress bar — how far through this hour we are
+      w.addSpacer(9);
+      const pbar = w.addImage(progressBar(frac, 300, 6, new Color(THEME==="pink"?"#3a1430":"#ffffff", THEME==="pink"?0.12:0.16), TH.pinkL, TH.pink));
+      pbar.imageSize = new Size(300, 6); pbar.cornerRadius = 3;
+      w.addSpacer();
+
+      // strip: the hours ahead, bigger uniform glyphs, spread edge-to-edge
+      const strip = w.addStack(); strip.centerAlignContent();
+      upcoming.forEach((h, i) => {
+        if (i > 0) strip.addSpacer();
+        const col = strip.addStack(); col.layoutVertically(); col.centerAlignContent();
+        const gl = col.addText(GLYPH[h.ruler]); gl.centerAlignText(); gl.font = Font.systemFont(gSize(h.ruler,21)); gl.textColor = (i===0)?PINK:GLYPHC;
+        col.addSpacer(2);
+        const tt = col.addText(fmt(h.start).replace(/ (AM|PM)/, "")); tt.centerAlignText(); tt.font = Font.systemFont(10); tt.textColor = (i===0)?PINK:SUBT;
+      });
+      w.addSpacer();
+    }
+  }
+}
+
+// refresh in ~15 min so the hour stays current
+w.refreshAfterDate = new Date(Date.now() + 15*60*1000);
+
+if (config.runsInWidget) {
+  Script.setWidget(w);
+} else {
+  // previews when you run it inside the Scriptable app
+  await w.presentMedium();
+}
+Script.complete();
+</script>
 </body>
 </html>
