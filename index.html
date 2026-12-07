@@ -224,7 +224,7 @@
   .check-item { display: flex; gap: 0.65rem; align-items: flex-start; padding: 0.8rem 1.05rem; background: var(--bg-card-deep); border-radius: 16px; margin-bottom: 0.5rem; font-size: 13.5px; color: var(--text-secondary); position: relative; }
   .check-item input { width: auto; margin-top: 3px; accent-color: var(--accent); }
   .check-item.done span { text-decoration: line-through; opacity: 0.5; }
-  .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 500; background: var(--nav-bg); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1.5px solid var(--border); display: flex; justify-content: space-around; align-items: stretch; padding: 0.5rem 0.25rem 0.6rem; padding-bottom: max(0.6rem, env(safe-area-inset-bottom)); }
+  .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 500; background: var(--nav-bg); border-top: 1.5px solid var(--border); display: flex; justify-content: space-around; align-items: stretch; padding: 0.5rem 0.25rem 0.6rem; padding-bottom: max(0.6rem, env(safe-area-inset-bottom)); }
   .tab { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 0.3rem 0.35rem; cursor: pointer; border-radius: 14px; min-width: 42px; }
   .tab-icon { font-size: 21px; line-height: 1; filter: grayscale(0.35) opacity(0.75); transition: filter 0.15s, transform 0.15s; }
   .tab-label { font-size: 9.5px; letter-spacing: 0.04em; color: var(--text-muted); font-weight: 500; }
@@ -5804,10 +5804,11 @@ if (!data) {
     g.locations = TH.bg.length === 3 ? [0, 0.7, 1] : [0, 1];
     g.startPoint = new Point(0, 0); g.endPoint = new Point(1, 1);
     w.backgroundGradient = g;
-    w.setPadding(small?12:16, small?14:20, small?12:16, small?14:20);
+    w.setPadding(small?18:30, small?14:20, small?12:16, small?14:20);
 
     if (small) {
-      // square widget: big current hour, centered
+      // square widget: big current hour, centered — tiny brand mark on top
+      const mk = w.addText("✦"); mk.centerAlignText(); mk.font = Font.systemFont(10); mk.textColor = MUTE;
       w.addSpacer();
       const hg = w.addText(GLYPH[cur.ruler]); hg.centerAlignText(); hg.font = Font.systemFont(gSize(cur.ruler,30)); hg.textColor = PINK;
       const hw = w.addText(cur.ruler); hw.centerAlignText(); hw.font = serifB(22); hw.textColor = WHITE; hw.lineLimit = 1; hw.minimumScaleFactor = 0.6;
@@ -5822,10 +5823,12 @@ if (!data) {
     } else {
       // medium / large: micro row on top, BIG current hour, then the strip
       // micro: sunrise/sunset (left) · day ruler (center) · location (right)
-      const micro = w.addStack(); micro.centerAlignContent();
+      const micro = w.addStack(); micro.topAlignContent();
       const sr = micro.addText("☀ " + fmt(today.sunrise).replace(/ (AM|PM)/,"") + "  ☾ " + fmt(today.sunset).replace(/ (AM|PM)/,"")); sr.textColor = MUTE; sr.font = Font.systemFont(11);
       micro.addSpacer();
-      const dy = micro.addText(GLYPH[dayRuler] + " " + dayRuler + " day"); dy.textColor = GOLD; dy.font = Font.semiboldSystemFont(11);
+      const mid = micro.addStack(); mid.layoutVertically(); mid.centerAlignContent();
+      const dy = mid.addText(GLYPH[dayRuler] + " " + dayRuler + " day"); dy.centerAlignText(); dy.textColor = GOLD; dy.font = Font.semiboldSystemFont(11);
+      const bm = mid.addText("✦ Solstere ✦"); bm.centerAlignText(); bm.textColor = MUTE; bm.font = new Font("Georgia", 9);
       micro.addSpacer();
       const lc = micro.addText("📍 " + place); lc.textColor = MUTE; lc.font = Font.systemFont(11); lc.lineLimit = 1;
 
