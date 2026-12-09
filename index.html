@@ -3433,6 +3433,7 @@ function autoEnergyRead(scope, startISO, endISO) {
   if (ingresses) parts.push(ingresses + ' sign change' + (ingresses===1?'':'s') + ' shifting the tone');
   if (retros) parts.push(retros + ' station' + (retros===1?'':'s') + ' — planets changing direction');
   if (activeRetro.length) parts.push(activeRetro.length + ' planet' + (activeRetro.length===1?'':'s') + ' retrograde, asking for review');
+  if (scope==='month') { const mv = MONTH_VIBE[startISO.slice(0,7)]; if (mv) return mv; }
   const label = scope==='week'?'This week':scope==='month'?'This month':'This stretch';
   if (!parts.length) return label + ' the sky is quiet — a steady backdrop to move at your own pace.';
   return label + ' carries ' + parts.slice(0,3).join(', ') + '.';
@@ -3470,7 +3471,7 @@ function skyEventsInRange(startISO, endISO, title) {
       if (e.kind==='ingress') { txt=(e.body||'')+' enters '+(e.sign||''); cats.ingress.push({dayLabel,txt,time:e.time,portal:e.portal}); }
       else if (e.kind==='moon') { txt=e.note||('Moon in '+(e.sign||'')); cats.moon.push({dayLabel,txt,time:e.time,portal:e.portal}); }
       else if (e.kind==='retro'||e.kind==='station') { txt=stationDetail(e); cats.retro.push({dayLabel,txt,time:e.time,portal:e.portal}); }
-      else if (e.kind==='aspect') { txt=e.note||((e.body||'')+' '+(e.aspect||'')+' '+(e.sign||'')); cats.aspect.push({dayLabel,txt,time:e.time,portal:e.portal}); }
+      else if (e.kind==='aspect') { txt=aspectTxt(e); cats.aspect.push({dayLabel,txt,time:e.time,portal:e.portal}); }
     });
   });
   const rowsOf = (arr) => arr.map(i =>
@@ -3585,6 +3586,28 @@ const FULL_MOON_PROMPT = {
 let moonlightFilter = 'all';
 let ML_CURRENT = null;
 
+// Aspect glyphs — shown next to the word so people learn the shorthand (△ = trine, etc.)
+const ASPECT_GLYPH = {
+  conjunction:'☌', conjunct:'☌',
+  sextile:'⚹',
+  square:'□',
+  trine:'△',
+  opposition:'☍', opposite:'☍', oppose:'☍',
+  quincunx:'⚻', inconjunct:'⚻',
+  'semi-sextile':'⚺', semisextile:'⚺',
+  'semi-square':'∠', semisquare:'∠',
+  sesquiquadrate:'⚼', sesquisquare:'⚼',
+  quintile:'Q', biquintile:'bQ'
+};
+function aspGlyph(a){ if(!a) return ''; const g = ASPECT_GLYPH[String(a).toLowerCase().trim()]; return g ? ' '+g : ''; }
+function aspectTxt(e){ return e.note ? e.note + aspGlyph(e.aspect) : ((e.body||'')+' '+(e.aspect||'')+aspGlyph(e.aspect)+(e.sign?' '+e.sign:'')); }
+
+// Monthly vibe — a real read of the month, keyed by YYYY-MM. Months not listed
+// here fall back to the automatic "X moons, Y sign changes" summary, so this
+// grows one month at a time without touching the rest.
+const MONTH_VIBE = {
+  '2026-12': "December opens with a Sagittarius New Moon on the 8th — a clean lungful of faith and fresh vision right before the year closes. Then mid-month the sky changes gears all at once: Saturn and Neptune both turn direct (the 10th and 12th), so the structures and dreams that stalled this autumn finally start moving forward again, while Jupiter slips retrograde in Leo, pulling your growth inward to be re-examined rather than chased. Venus in Scorpio keeps desire deep and a little obsessive, and once the Sun crosses into Capricorn at the Winter Solstice on the 21st, the mood sobers into ambition and long-game building. The month lands on a Cancer Full Moon on the 23rd — home, family and feeling lit all the way up, right as the holidays peak. Build quietly, feel fully, and let the year complete itself, babe."
+};
 function classifyMoon(e){
   const note = (e.note||'');
   const isEcl = !!e.portal || /eclipse/i.test(note);
@@ -3909,7 +3932,7 @@ function renderSkyData(yearArg, boxId) {
     if (e.kind==='ingress') txt=(e.body||'')+' enters '+(e.sign||'');
     else if (e.kind==='moon') txt=e.note||('Moon in '+(e.sign||''));
     else if (e.kind==='retro'||e.kind==='station') txt=stationDetail(e);
-    else if (e.kind==='aspect') txt=e.note||((e.body||'')+' '+(e.aspect||'')+' '+(e.sign||''));
+    else if (e.kind==='aspect') txt=aspectTxt(e);
     else txt=e.note||'';
     const dObj = new Date(e.date+'T12:00:00');
     const dLabel = dObj.toLocaleDateString('en-US',{month:'short',day:'numeric'});
@@ -5735,14 +5758,28 @@ function build(now, lat, lng){
   return { today, hours, cur, dayRuler: DAYRULER[dayWeekday], frac };
 }
 
-// ---------- get location + place name (GPS, with Montréal fallback) ----------
+// ---------- location + place name — CACHED so the widget stays light ----------
+// A planetary-hour widget only needs your rough area, which barely moves. So we
+// read GPS at most once every few hours and reuse the cached value on every
+// refresh in between — the widget never wakes the GPS/geocoder on an ordinary
+// refresh, which keeps its battery/CPU footprint near zero.
 let lat = DEFAULT_LAT, lng = DEFAULT_LNG, place = "Montréal";
+const LOC_TTL = 6 * 60 * 60 * 1000; // re-check location at most every 6 hours
 try {
-  Location.setAccuracyToThreeKilometers();
-  const loc = await Location.current();
-  if (loc && loc.latitude) {
-    lat = loc.latitude; lng = loc.longitude; place = "Your area";
-    try { const geo = await Location.reverseGeocode(lat, lng); if (geo && geo[0]) place = geo[0].locality || geo[0].administrativeArea || geo[0].name || place; } catch (e) {}
+  let cached = null;
+  try { cached = JSON.parse(Keychain.get("solstere_loc")); } catch (e) {}
+  if (cached && cached.t && (Date.now() - cached.t) < LOC_TTL && cached.lat) {
+    lat = cached.lat; lng = cached.lng; place = cached.place || place;      // reuse — no GPS this refresh
+  } else {
+    Location.setAccuracyToThreeKilometers();
+    const loc = await Location.current();
+    if (loc && loc.latitude) {
+      lat = loc.latitude; lng = loc.longitude; place = "Your area";
+      try { const geo = await Location.reverseGeocode(lat, lng); if (geo && geo[0]) place = geo[0].locality || geo[0].administrativeArea || geo[0].name || place; } catch (e) {}
+      try { Keychain.set("solstere_loc", JSON.stringify({ lat, lng, place, t: Date.now() })); } catch (e) {}
+    } else if (cached && cached.lat) {
+      lat = cached.lat; lng = cached.lng; place = cached.place || place;    // stale cache beats default
+    }
   }
 } catch (e) { /* keep Montréal fallback */ }
 
