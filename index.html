@@ -130,7 +130,15 @@
   .logo span { color: var(--accent); font-style: italic; }
   .logo-tag { font-size: 8.5px; letter-spacing: 0.26em; text-transform: uppercase; color: var(--text-muted); font-weight: 400; margin-top: 3px; white-space: nowrap; }
   .header-actions { display: flex; align-items: center; gap: 0.6rem; }
-  .theme-toggle { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--border-strong); background: var(--bg-card); cursor: pointer; font-size: 16px; }
+  .theme-toggle { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--border-strong); background: var(--bg-card); cursor: pointer; font-size: 16px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; padding: 0; line-height: 1; }
+  @media (max-width: 500px) {
+    header { padding-left: 0.85rem; padding-right: 0.85rem; }
+    .header-actions { gap: 0.45rem; }
+    .header-link { font-size: 9.5px; letter-spacing: 0.08em; }
+    .theme-toggle { width: 34px; height: 34px; font-size: 15px; }
+    .menu-btn { flex-shrink: 0; padding: 7px 2px; }
+    .logo-tag { display: none; }
+  }
   .header-link { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-muted); cursor: pointer; white-space: nowrap; }
   .admin-link { display: none !important; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); cursor: pointer; }
   .admin-link.show { display: block !important; }
@@ -2191,7 +2199,7 @@
   4. <strong>Lock screen:</strong> long-press your lock screen → Customize → tap a widget slot → Scriptable → "Solstere Hours." For the fullest view (current hour <em>plus</em> the planets ahead), use a <strong>wide rectangular slot</strong> below the clock; the small inline and round slots show a compact one-line glance.<br><br>
   It shows the ruling <strong>planetary day</strong>, the current planetary hour and its time, and the planets of the hours ahead — updating through the day, wherever you are.<br><br>
   <strong>🤖 Android — one tap to your planetary hours.</strong><br>
-  Open Solstere in Chrome, tap the <strong>⋮</strong> menu → <strong>Add to Home screen</strong>. Tapping the Solstere icon takes you <em>straight to your live planetary hours</em> — one tap to the current hour, wherever you are. (A full self-updating Android widget is on the way.)</div>
+  Open Solstere in Chrome, tap the <strong>⋮</strong> menu → <strong>Add to Home screen</strong>. Tapping the Solstere icon takes you <em>straight to your live planetary hours</em> — one tap to the current hour, wherever you are.</div>
 
   <div class="acc-head" onclick="acc(this)"><h3>Do I need my birth time to use it?</h3><span class="acc-arrow">↓</span></div>
   <div class="acc-body">No. Your birth time and birth place are always optional. You can use the Learn library, the calendar, the quotes, and the Placements library without entering any personal data at all. Birth details only power your own private features — and you can delete them any time.</div>
@@ -3476,10 +3484,7 @@ function autoEnergyRead(scope, startISO, endISO) {
   const ph = moonPhase(d); const sign = moonSign(d);
   const el = SIGN_ELEMENT[sign] || '';
   if (scope==='today') {
-    const _v = vocNow();
-    const _voc = _v ? '<div class="voc-line">\u263e The Moon is <strong>void of course</strong> until ' + fmtVocTime(_v[1]) + ' — a quiet window to rest, finish and reflect. Hold off on starting anything you need to last.</div>' : '';
-    return 'The Moon is ' + ph.name.toLowerCase() + ' in ' + sign + ' — ' + (ELEMENT_MOOD[el]||'') + '. ' +
-      'Energetically this is ' + (PHASE_ENERGY[ph.name]||'') + '.' + _voc;
+    return 'The Moon is ' + ph.name.toLowerCase() + ' in ' + sign + ' \u2014 ' + (PHASE_ENERGY[ph.name] || ELEMENT_MOOD[el] || '') + '.';
   }
   // week/month/year: summarize what dominates the period
   const keys = Object.keys(SKY_EVENTS).filter(k => k >= startISO && k <= endISO).sort();
@@ -3630,6 +3635,7 @@ function renderGlowNote(scope) {
   let skyDiv = document.getElementById('sky-list-'+scope);
   if (!skyDiv) { skyDiv = document.createElement('div'); skyDiv.id='sky-list-'+scope; skyDiv.className='sky-events-list'; el.parentNode.insertBefore(skyDiv, el.nextSibling); }
   skyDiv.innerHTML = skyEventsInRange(s, e, null);
+  if (scope==='today') { try { var _v=vocNow(); if(_v) skyDiv.innerHTML += '<div class="voc-line">\u263e Moon <strong>void of course</strong> until ' + fmtVocTime(_v[1]) + ' \u2014 rest, finish, reflect. <span style="opacity:.65;">What\u2019s this? See the glossary.</span></div>'; } catch(e){} }
 }
 
 // ================= 2027 — A YEAR IN MOONLIGHT =================
@@ -3706,10 +3712,32 @@ function classifyMoon(e){
   const type = isFull ? 'full' : 'new';
   return { isEcl, isFull, isNew, type, eclipseKind };
 }
+// The five 2027 eclipses — hardcoded so Moonlight always flags them correctly,
+// with the right phase (lunar = full, solar = new), independent of the database.
+const ECLIPSES_2027 = {
+  '2027-02-06': { kind:'Solar', sign:'Aquarius', time:'11:00 AM' },
+  '2027-02-20': { kind:'Lunar', sign:'Virgo',    time:'6:14 PM' },
+  '2027-07-18': { kind:'Lunar', sign:'Capricorn', time:'12:04 PM' },
+  '2027-08-02': { kind:'Solar', sign:'Leo',       time:'6:07 AM' },
+  '2027-08-17': { kind:'Lunar', sign:'Aquarius',  time:'3:14 AM' }
+};
 function moonlights2027(){
   const out = {};
   Object.keys(SKY_EVENTS).filter(k => k.startsWith('2027')).forEach(k => {
     (SKY_EVENTS[k]||[]).filter(e => e.kind === 'moon').forEach(e => { out[k] = Object.assign({}, e, classifyMoon(e)); });
+  });
+  // Guarantee all five eclipses are present and correctly phased, DB or not.
+  Object.keys(ECLIPSES_2027).forEach(k => {
+    const ec = ECLIPSES_2027[k];
+    const isFull = ec.kind === 'Lunar';
+    const base = out[k] || { sign: ec.sign, time: ec.time, note: ec.kind + ' Eclipse in ' + ec.sign };
+    out[k] = Object.assign({}, base, {
+      sign: base.sign || ec.sign,
+      time: base.time || ec.time,
+      isEcl: true, isFull: isFull, isNew: !isFull,
+      type: isFull ? 'full' : 'new',
+      eclipseKind: ec.kind + ' Eclipse Portal'
+    });
   });
   return out;
 }
@@ -3895,8 +3923,9 @@ function phBuild(now, lat, lng){
   return { today, hours, cur, dayRuler: PH_DAYRULER[dayWeekday] };
 }
 let PH_OPEN = false;
-function phToggle(){ PH_OPEN = !PH_OPEN; renderPlanetaryHours(); }
-function renderPlanetaryHours(){
+let PH_LAST_KEY = '';
+function phToggle(){ PH_OPEN = !PH_OPEN; renderPlanetaryHours(true); }
+function renderPlanetaryHours(force){
   const box = document.getElementById('planetary-hours');
   if (!box) return;
   const geo = PH_GEO || PH_DEFAULT;
@@ -3904,6 +3933,12 @@ function renderPlanetaryHours(){
   if (!data) { box.style.display='none'; return; }
   box.style.display = 'block';
   const { today, hours, cur, dayRuler } = data;
+  // Only rebuild the DOM when something actually changed (the hour, the open
+  // state, or the location). Nothing moves within an hour, so the 60s timer
+  // otherwise forced a needless full reflow — the cause of the scroll stutter.
+  const key = cur.start + '|' + cur.ruler + '|' + (PH_OPEN?'o':'c') + '|' + (geo.label||'');
+  if (!force && key === PH_LAST_KEY) return;
+  PH_LAST_KEY = key;
   const idx = hours.indexOf(cur);
   const rec = (PLANET_REC[cur.ruler]) || '';
   // COMPACT: sunrise/sunset + location on top, then title + current hour, then glyph strip
@@ -3940,7 +3975,7 @@ function renderPlanetaryHours(){
 function phAskLocation(){
   if (!navigator.geolocation) { alert('Location is not available on this device.'); return; }
   navigator.geolocation.getCurrentPosition(
-    p => { PH_GEO = { lat:p.coords.latitude, lng:p.coords.longitude, label:'Your location', def:false }; try{ localStorage.setItem('avr-geo', JSON.stringify(PH_GEO)); }catch(e){} renderPlanetaryHours(); },
+    p => { PH_GEO = { lat:p.coords.latitude, lng:p.coords.longitude, label:'Your location', def:false }; try{ localStorage.setItem('avr-geo', JSON.stringify(PH_GEO)); }catch(e){} renderPlanetaryHours(true); },
     () => {},
     { timeout:8000, maximumAge:3600000 }
   );
@@ -3962,7 +3997,7 @@ function copyPhWidget(theme){
 }
 function phInit(){
   try { const s = localStorage.getItem('avr-geo'); if (s) PH_GEO = JSON.parse(s); } catch(e){}
-  renderPlanetaryHours();
+  renderPlanetaryHours(true);
   if (PH_TIMER) clearInterval(PH_TIMER);
   PH_TIMER = setInterval(renderPlanetaryHours, 60000);
 }
@@ -4643,7 +4678,7 @@ const SIGN_FLOW = {
   Libra:{theme:"A relational, harmonizing bleed.",focus:["Beauty, art, balance, calm","Repair a connection kindly","Make room for your own side"],avoid:["People-pleasing past your limit","Dodging a conflict that needs air","Losing yourself inside 'us'"]},
   Scorpio:{theme:"A deep, transformative bleed — the underworld bleed.",focus:["Let something end on purpose","Go to the feeling underneath","Rest in the dark, unbothered"],avoid:["Obsessing, surveilling, spiraling","A grudge that poisons you, not them","White-knuckle control"]},
   Sagittarius:{theme:"A restless, seeking bleed.",focus:["Let your mind roam and dream big","Change the scenery, wander","Reconnect to what it all means"],avoid:["Over-promising from the high","Running from the feeling","Preaching when you need to rest"]},
-  Capricorn:{theme:"A serious, structuring bleed.",focus:["Treat rest as the real work","Plan the long game, then stop","Tend one responsibility, gently"],avoid:["Grinding straight through the pain","Measuring your worth by output","Carrying it all alone"]},
+  Capricorn:{theme:"A capable, structuring bleed — permission to keep moving, even while the feelings stay bottled.",focus:["Keep moving and building — Capricorn can bleed and still do","Let one bottled-up feeling actually out","Plan the long game, then rest"],avoid:["Sealing the emotions away all month","Measuring your worth by output","Carrying it all alone"]},
   Aquarius:{theme:"A detached, visionary bleed.",focus:["Zoom out, see the pattern","Lean on your community","Honour your need for space"],avoid:["Numbing out into pure logic","Isolating under 'independence'","Ignoring what your body is saying"]},
   Pisces:{theme:"A dreamy, permeable bleed.",focus:["Sleep, water, music, art","Let the tears move through","Protect and seal your energy"],avoid:["Escaping or over-merging","Absorbing everyone's feelings","Letting the boundary dissolve"]}
 };
@@ -4661,7 +4696,7 @@ function flowReading(date){
     if (/new/i.test(ph)) pk='new'; else if (/full/i.test(ph)) pk='full'; else if (/waning|last quarter/i.test(ph)) pk='waning';
     const li = a => a.map(x => '<li>'+x+'</li>').join('');
     return '<div class="flow-reading">'
-      + '<div class="fr-intro">There’s an old knowing that when you bleed <em>with</em> the moon, the sign and phase you bleed in reveal your real work for the cycle ahead. Here’s yours:</div>'
+      + '<div class="fr-intro">There’s an ancient knowing that when you bleed <em>with</em> the moon, the sign and phase you bleed in reveal your real work for the cycle ahead. Here’s yours:</div>'
       + '<div class="fr-title">☾ Bleeding in <strong>'+sign+'</strong> · '+ph+'</div>'
       + '<div class="fr-theme">'+sf.theme+'</div>'
       + '<div class="fr-phase">'+PHASE_FLOW[pk]+'</div>'
