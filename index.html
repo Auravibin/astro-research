@@ -114,7 +114,7 @@
   [data-theme="dark"] { color-scheme: dark; }
   html { background: var(--bg); }
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { overflow-x: hidden; max-width: 100%; }
+  html, body { overflow-x: clip; max-width: 100%; }
   input, select, textarea { max-width: 100%; }
   input[type="date"], input[type="time"] { -webkit-appearance: none; appearance: none; min-width: 0; }
   table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
@@ -123,7 +123,7 @@
   pre, code { white-space: pre-wrap; overflow-wrap: anywhere; }
   .section { overflow-wrap: anywhere; }
   body { font-family: 'DM Sans', 'Noto Sans Symbols 2', 'Noto Sans Symbols', sans-serif; background: var(--bg); color: var(--text-primary); min-height: 100vh; transition: background 0.3s; }
-  header { position: sticky; top: 0; z-index: 100; background: var(--bg); padding: calc(1rem + env(safe-area-inset-top)) 1.25rem 0.75rem; transform: translateZ(0); will-change: transform; contain: layout paint; }
+  header { position: sticky; top: 0; z-index: 100; background: var(--bg); padding: calc(1rem + env(safe-area-inset-top)) 1.25rem 0.75rem; }
   .header-top { display: flex; align-items: center; justify-content: space-between; max-width: 1100px; margin: 0 auto; }
   .logo-wrap { cursor: pointer; user-select: none; -webkit-user-select: none; }
   .logo { font-family: 'Cormorant Garamond', serif; font-size: 27px; font-weight: 600; letter-spacing: 0.02em; line-height: 1.05; }
@@ -266,7 +266,7 @@
   .check-item { display: flex; gap: 0.65rem; align-items: flex-start; padding: 0.8rem 1.05rem; background: var(--bg-card-deep); border-radius: 16px; margin-bottom: 0.5rem; font-size: 13.5px; color: var(--text-secondary); position: relative; }
   .check-item input { width: auto; margin-top: 3px; accent-color: var(--accent); }
   .check-item.done span { text-decoration: line-through; opacity: 0.5; }
-  .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 500; background: var(--nav-bg); border-top: 1.5px solid var(--border); display: flex; justify-content: space-around; align-items: stretch; padding: 0.5rem 0.25rem 0.6rem; padding-bottom: max(0.6rem, env(safe-area-inset-bottom)); transform: translateZ(0); will-change: transform; contain: layout paint; }
+  .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 500; background: var(--nav-bg); border-top: 1.5px solid var(--border); display: flex; justify-content: space-around; align-items: stretch; padding: 0.5rem 0.25rem 0.6rem; padding-bottom: max(0.6rem, env(safe-area-inset-bottom)); }
   .tab { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 0.3rem 0.35rem; cursor: pointer; border-radius: 14px; min-width: 42px; }
   .tab-icon { font-size: 21px; line-height: 1; font-family: "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif; filter: grayscale(0.35) opacity(0.75); transition: filter 0.15s, transform 0.15s; }
   .tab-label { font-size: 9.5px; letter-spacing: 0.04em; color: var(--text-muted); font-weight: 500; }
