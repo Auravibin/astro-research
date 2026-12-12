@@ -718,7 +718,7 @@
     <a href="https://www.tiktok.com/@auravibin" target="_blank" rel="noopener">TikTok</a>
     <a href="https://www.threads.net/@auravibin" target="_blank" rel="noopener">Threads</a>
   </div>
-  <div class="menu-copyright">© 2026 Aura Vibin · All rights reserved · build v99</div>
+  <div class="menu-copyright">© 2026 Aura Vibin · All rights reserved · build v100 (PH test)</div>
 </div>
 <main>
 
@@ -4044,8 +4044,10 @@ function copyPhWidget(theme){
     navigator.clipboard.writeText(txt).then(()=>done(true)).catch(()=>phFallbackCopy(txt, done));
   } else { phFallbackCopy(txt, done); }
 }
+const PH_OFF = true; // TEMP: diagnostic switch to test whether planetary hours causes the scroll lag
 function phRefresh(){ if (document.visibilityState === 'visible') renderPlanetaryHours(true); }
 function phInit(){
+  if (PH_OFF) { const b = document.getElementById('planetary-hours'); if (b) b.style.display = 'none'; if (PH_TIMER) { clearTimeout(PH_TIMER); PH_TIMER = null; } return; }
   try { const s = localStorage.getItem('avr-geo'); if (s) PH_GEO = JSON.parse(s); } catch(e){}
   renderPlanetaryHours(true); // self-schedules the next update at the hour boundary
   // Also refresh when the app is reopened/refocused (in case a background timeout was throttled).
