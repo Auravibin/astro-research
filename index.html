@@ -161,6 +161,8 @@
   .acc-head.open .acc-arrow { transform: rotate(180deg); }
   .acc-body { display: none; padding: 0.4rem 1.4rem 1.3rem; background: var(--bg-card); border: 1.5px solid var(--border); border-top: none; border-radius: 0 0 22px 22px; margin: 0 0 0.55rem; font-size: 14px; color: var(--text-secondary); line-height: 1.75; font-weight: 300; }
   .acc-body.open { display: block; }
+  /* Skip painting large diagrams until they scroll near the viewport — the Learn page has 20+ inline SVGs (500+ vectors) that otherwise all paint on every scroll frame. */
+  .acc-body svg { content-visibility: auto; contain-intrinsic-size: auto 260px; }
   .acc-body strong { color: var(--text-primary); font-weight: 500; }
   .acc-body table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin: 0.7rem 0; }
   .acc-body th, .acc-body td { overflow-wrap: normal; word-break: keep-all; hyphens: none; }
@@ -200,7 +202,7 @@
   .msg { padding: 0.9rem 1.15rem; border-radius: 16px; font-size: 13.5px; margin-top: 1rem; display: none; }
   .msg.ok { background: rgba(62,134,86,0.13); color: var(--success); display: block; }
   .msg.err { background: rgba(176,48,64,0.12); color: var(--danger); display: block; }
-  .sub-card { background: var(--bg-card); border: 1.5px solid var(--border); border-radius: 24px; padding: 1.3rem 1.45rem; margin-bottom: 0.85rem; }
+  .sub-card { background: var(--bg-card); border: 1.5px solid var(--border); border-radius: 24px; padding: 1.3rem 1.45rem; margin-bottom: 0.85rem; content-visibility: auto; contain-intrinsic-size: auto 180px; }
   .sub-meta { font-size: 11.5px; color: var(--text-muted); margin-bottom: 0.4rem; letter-spacing: 0.03em; }
   .sub-placements { font-size: 13px; color: var(--accent); margin: 0.4rem 0; font-weight: 500; }
   .plac-dignity { margin: 0.5rem 0 1rem; padding: 0.55rem 0.8rem; background: rgba(229,8,126,0.06); border-left: 3px solid var(--accent); border-radius: 8px; font-size: 13px; line-height: 1.5; }
@@ -3958,6 +3960,16 @@ function renderPlanetaryHours(force){
   if (!data) { box.style.display='none'; return; }
   box.style.display = 'block';
   const { today, hours, cur, dayRuler } = data;
+  // Keep the hour accurate while the page stays open, WITHOUT polling: schedule one
+  // update at the exact moment this planetary hour ends, then it reschedules itself.
+  // No work happens in between, so this can't cause scroll stutter.
+  if (PH_TIMER) { clearTimeout(PH_TIMER); PH_TIMER = null; }
+  if (document.visibilityState === 'visible') {
+    const nm = (() => { const t = new Date(); return t.getHours()*60 + t.getMinutes() + t.getSeconds()/60; })();
+    let msToEnd = (cur.end - nm) * 60000;
+    if (!(msToEnd > 0) || msToEnd > 3600000) msToEnd = 60000; // safety clamp
+    PH_TIMER = setTimeout(() => renderPlanetaryHours(true), msToEnd + 1000);
+  }
   // Only rebuild the DOM when something actually changed (the hour, the open
   // state, or the location). Nothing moves within an hour, so the 60s timer
   // otherwise forced a needless full reflow — the cause of the scroll stutter.
@@ -4020,11 +4032,15 @@ function copyPhWidget(theme){
     navigator.clipboard.writeText(txt).then(()=>done(true)).catch(()=>phFallbackCopy(txt, done));
   } else { phFallbackCopy(txt, done); }
 }
+function phRefresh(){ if (document.visibilityState === 'visible') renderPlanetaryHours(true); }
 function phInit(){
   try { const s = localStorage.getItem('avr-geo'); if (s) PH_GEO = JSON.parse(s); } catch(e){}
-  renderPlanetaryHours(true);
-  if (PH_TIMER) clearInterval(PH_TIMER);
-  PH_TIMER = setInterval(renderPlanetaryHours, 60000);
+  renderPlanetaryHours(true); // self-schedules the next update at the hour boundary
+  // Also refresh when the app is reopened/refocused (in case a background timeout was throttled).
+  document.removeEventListener('visibilitychange', phRefresh);
+  document.addEventListener('visibilitychange', phRefresh);
+  window.removeEventListener('focus', phRefresh);
+  window.addEventListener('focus', phRefresh);
 }
 
 function renderRetrogrades(){
