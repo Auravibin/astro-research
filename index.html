@@ -253,7 +253,7 @@
   h2.subhead { font-family: 'Cormorant Garamond', serif; font-size: 26px; font-weight: 600; margin: 2rem 0 1rem; }
   h2.subhead em { color: var(--accent); font-style: italic; }
   .meta-tabs { display: flex; gap: 0.4rem; margin-bottom: 1.3rem; border-bottom: 1.5px solid var(--border); }
-  .meta-tab { padding: 0.6rem 1rem; font-size: 13px; font-weight: 600; letter-spacing: 0.03em; color: var(--text-muted); cursor: pointer; border-bottom: 2.5px solid transparent; margin-bottom: -1.5px; transition: all 0.15s; }
+  .meta-tab { padding: 0.6rem 1rem; font-size: 13px; font-weight: 600; letter-spacing: 0.03em; color: var(--text-muted); cursor: pointer; border-bottom: 2.5px solid transparent; margin-bottom: -1.5px; transition: border-color 0.15s, background-color 0.15s, color 0.15s, transform 0.15s; }
   .meta-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
   .subtabs { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 1.4rem; }
   .subtab { padding: 0.5rem 1.05rem; border-radius: 999px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; border: 1.5px solid var(--border-strong); background: transparent; color: var(--text-secondary); cursor: pointer; font-weight: 500; }
@@ -269,9 +269,9 @@
   .check-item.done span { text-decoration: line-through; opacity: 0.5; }
   .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 500; background: var(--nav-bg); border-top: 1.5px solid var(--border); display: flex; justify-content: space-around; align-items: stretch; padding: 0.5rem 0.25rem 0.6rem; padding-bottom: max(0.6rem, env(safe-area-inset-bottom)); transform: translateZ(0); }
   .tab { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 0.3rem 0.35rem; cursor: pointer; border-radius: 14px; min-width: 42px; }
-  .tab-icon { font-size: 21px; line-height: 1; font-family: "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif; filter: grayscale(0.35) opacity(0.75); transition: filter 0.15s, transform 0.15s; }
+  .tab-icon { font-size: 21px; line-height: 1; font-family: "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif; opacity: 0.6; transition: opacity 0.15s, transform 0.15s; }
   .tab-label { font-size: 9.5px; letter-spacing: 0.04em; color: var(--text-muted); font-weight: 500; }
-  .tab.active .tab-icon { filter: none; transform: scale(1.08); }
+  .tab.active .tab-icon { opacity: 1; transform: scale(1.08); }
   .tab.active .tab-label { color: var(--accent); font-weight: 500; }
   .card table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin: 0.5rem 0; }
   .card th, .card td { overflow-wrap: normal; word-break: keep-all; }
@@ -335,7 +335,7 @@
   .flow-cal-wrap { }
   .flow-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
   .cal-dow { text-align: center; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); padding-bottom: 4px; }
-  .cal-day { position: relative; min-height: 88px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; display: flex; flex-direction: column; cursor: pointer; transition: all 0.15s; padding: 2px 3px; overflow: hidden; }
+  .cal-day { position: relative; min-height: 88px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; display: flex; flex-direction: column; cursor: pointer; transition: border-color 0.15s, background-color 0.15s, color 0.15s, transform 0.15s; padding: 2px 3px; overflow: hidden; }
   .cal-top { display: flex; align-items: flex-start; justify-content: space-between; }
   .cal-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 1px; }
   .cal-midsign { width: 100%; display: flex; flex-direction: column; align-items: flex-end; line-height: 1; padding-top: 1px; padding-right: 2px; margin-top: -1px; }
@@ -409,11 +409,11 @@
 
 
   .plac-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-bottom: 1rem; }
-  .plac-chip { padding: 0.7rem 0.5rem; border-radius: 14px; border: 1.5px solid var(--border-strong); background: transparent; color: var(--text-secondary); text-align: center; font-size: 13px; cursor: pointer; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 0.3rem; transition: all 0.15s; }
+  .plac-chip { padding: 0.7rem 0.5rem; border-radius: 14px; border: 1.5px solid var(--border-strong); background: transparent; color: var(--text-secondary); text-align: center; font-size: 13px; cursor: pointer; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 0.3rem; transition: border-color 0.15s, background-color 0.15s, color 0.15s, transform 0.15s; }
   .plac-chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
   .plac-chip .astro-glyph { font-size: 14px; }
   .plac-hint { font-size: 13px; color: var(--text-muted); font-style: italic; text-align: center; padding: 1.5rem 0; }
-  .plac-row { display: flex; align-items: center; gap: 0.7rem; padding: 0.85rem 1rem; border: 1px solid var(--border); border-radius: 14px; margin-bottom: 0.5rem; cursor: pointer; transition: all 0.15s; background: var(--bg-card); }
+  .plac-row { display: flex; align-items: center; gap: 0.7rem; padding: 0.85rem 1rem; border: 1px solid var(--border); border-radius: 14px; margin-bottom: 0.5rem; cursor: pointer; transition: border-color 0.15s, background-color 0.15s, color 0.15s, transform 0.15s; background: var(--bg-card); }
   .plac-row:active { transform: scale(0.99); }
   .plac-empty { opacity: 0.5; cursor: default; }
   .plac-row-glyph { font-size: 17px; color: var(--accent); flex: 0 0 auto; }
@@ -475,13 +475,13 @@
   .flow-date-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
   #flow-date-label { font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 600; color: var(--text-primary); }
   .energy-row { display: flex; gap: 0.4rem; }
-  .energy-dot { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 0.25rem; padding: 0.6rem 0.2rem; border: 1.5px solid var(--border); border-radius: 14px; cursor: pointer; transition: all 0.15s; background: var(--bg-card); }
+  .energy-dot { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 0.25rem; padding: 0.6rem 0.2rem; border: 1.5px solid var(--border); border-radius: 14px; cursor: pointer; transition: border-color 0.15s, background-color 0.15s, color 0.15s, transform 0.15s; background: var(--bg-card); }
   .energy-dot span { font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 600; color: var(--text-muted); }
   .energy-dot em { font-style: normal; font-size: 8.5px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted); text-align: center; }
   .energy-dot.active { border-color: var(--accent); background: var(--accent); }
   .energy-dot.active span, .energy-dot.active em { color: #fff; }
   .mood-row { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-  .mood-chip { font-size: 12px; padding: 5px 12px; border-radius: 20px; border: 1.5px solid var(--border); color: var(--text-muted); cursor: pointer; transition: all 0.15s; }
+  .mood-chip { font-size: 12px; padding: 5px 12px; border-radius: 20px; border: 1.5px solid var(--border); color: var(--text-muted); cursor: pointer; transition: border-color 0.15s, background-color 0.15s, color 0.15s, transform 0.15s; }
   .mood-chip.active { border-color: var(--accent); background: var(--accent); color: #fff; }
   .flow-history-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 0.8rem; }
   .flow-entry { background: var(--bg-card); border: 1.5px solid var(--border); border-radius: 16px; padding: 0.9rem 1.1rem; margin-bottom: 0.6rem; }
@@ -493,7 +493,7 @@
 
   .step-bar { display: flex; align-items: center; gap: 0.35rem; margin-bottom: 1.6rem; }
   .step-dot { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; flex: 0 0 auto; }
-  .step-dot span { width: 27px; height: 27px; border-radius: 50%; border: 1.5px solid var(--border-strong); display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--text-muted); background: var(--bg-card); transition: all 0.25s; }
+  .step-dot span { width: 27px; height: 27px; border-radius: 50%; border: 1.5px solid var(--border-strong); display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--text-muted); background: var(--bg-card); transition: border-color 0.25s, background-color 0.25s, color 0.25s, transform 0.25s; }
   .step-dot em { font-style: normal; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-muted); }
   .step-dot.active span { background: var(--accent); border-color: var(--accent); color: #fff; }
   .step-dot.active em { color: var(--accent); }
@@ -718,7 +718,7 @@
     <a href="https://www.tiktok.com/@auravibin" target="_blank" rel="noopener">TikTok</a>
     <a href="https://www.threads.net/@auravibin" target="_blank" rel="noopener">Threads</a>
   </div>
-  <div class="menu-copyright">© 2026 Aura Vibin · All rights reserved · build v112</div>
+  <div class="menu-copyright">© 2026 Aura Vibin · All rights reserved · build v113</div>
 </div>
 <main>
 
