@@ -672,7 +672,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Solstere">
 <meta name="application-name" content="Solstere">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 </head>
 <body>
 <div id="splash" aria-hidden="true">
@@ -718,7 +718,7 @@
     <a href="https://www.tiktok.com/@auravibin" target="_blank" rel="noopener">TikTok</a>
     <a href="https://www.threads.net/@auravibin" target="_blank" rel="noopener">Threads</a>
   </div>
-  <div class="menu-copyright">© 2026 Aura Vibin · All rights reserved · build v103 (light test)</div>
+  <div class="menu-copyright">© 2026 Aura Vibin · All rights reserved · build v104 (statusbar test)</div>
 </div>
 <main>
 
@@ -2719,7 +2719,7 @@ function renderGloss() {
   const marks = getBookmarks();
   const list = GLOSSARY.filter(g =>
     (activeGlossCat === 'All' || g.category === activeGlossCat) &&
-    (g.term + ' ' + g.definition).toLowerCase().includes(q)).slice(0, 25); /* TEMP: DOM-weight test cap */
+    (g.term + ' ' + g.definition).toLowerCase().includes(q));
   document.getElementById('gloss-list').innerHTML = list.length ? list.map(g =>
     `<div class="gloss-item"><div class="gloss-term">${esc(g.term)}<span class="gloss-cat">${esc(g.category)}</span></div><div class="gloss-def">${esc(g.definition)}</div><button class="bookmark-btn ${marks.includes(g.term) ? 'saved' : ''}" onclick="toggleBookmark('${g.term.replace(/'/g, "\\'")}')">${marks.includes(g.term) ? '★' : '☆'}</button></div>`).join('')
     : '<p class="empty">No matching terms.</p>';
@@ -3797,7 +3797,7 @@ function renderMoonlight(){
     '<div class="filter-chip'+(moonlightFilter===c[0]?' active':'')+'" onclick="setMoonlightFilter(\''+c[0]+'\')">'+c[1]+'</div>').join('');
 
   let grid = '';
-  for (let m=0; m<2; m++){ /* TEMP: DOM-weight test cap (normally 12) */
+  for (let m=0; m<12; m++){
     const first = new Date(2027, m, 1).getDay();
     const days = new Date(2027, m+1, 0).getDate();
     let cells = dow.map(d => '<div class="ml-dow">'+d+'</div>').join('');
