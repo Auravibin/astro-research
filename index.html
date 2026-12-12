@@ -718,7 +718,7 @@
     <a href="https://www.tiktok.com/@auravibin" target="_blank" rel="noopener">TikTok</a>
     <a href="https://www.threads.net/@auravibin" target="_blank" rel="noopener">Threads</a>
   </div>
-  <div class="menu-copyright">© 2026 Aura Vibin · All rights reserved · build v120</div>
+  <div class="menu-copyright">© 2026 Aura Vibin · All rights reserved · build v121</div>
 </div>
 <main>
 
@@ -5998,6 +5998,11 @@ try {
   try { cached = JSON.parse(Keychain.get("solstere_loc")); } catch (e) {}
   if (cached && cached.t && (Date.now() - cached.t) < LOC_TTL && cached.lat) {
     lat = cached.lat; lng = cached.lng; place = cached.place || place;      // reuse — no GPS this refresh
+  } else if (config.widgetFamily && config.widgetFamily.indexOf("accessory") === 0) {
+    // Lock-screen (accessory) widgets can't reliably fetch GPS — the call hangs and iOS
+    // then renders the widget blank. So never request location here: use the most recent
+    // cached spot (the Home Screen widget keeps it fresh) or the Montréal default.
+    if (cached && cached.lat) { lat = cached.lat; lng = cached.lng; place = cached.place || place; }
   } else {
     Location.setAccuracyToThreeKilometers();
     const loc = await Location.current();
