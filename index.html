@@ -114,6 +114,9 @@
   [data-theme="dark"] { color-scheme: dark; }
   html { background: var(--bg); }
   * { margin: 0; padding: 0; box-sizing: border-box; }
+  /* Scroll/tap the instant the finger moves — kills the ~300ms double-tap-zoom wait that
+     the installed (standalone) app otherwise applies before every scroll. Keeps pinch-zoom. */
+  * { touch-action: manipulation; }
   html, body { overflow-x: clip; max-width: 100%; }
   input, select, textarea { max-width: 100%; }
   input[type="date"], input[type="time"] { -webkit-appearance: none; appearance: none; min-width: 0; }
