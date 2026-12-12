@@ -126,7 +126,7 @@
   pre, code { white-space: pre-wrap; overflow-wrap: anywhere; }
   .section { overflow-wrap: anywhere; }
   body { font-family: 'DM Sans', 'Noto Sans Symbols 2', 'Noto Sans Symbols', sans-serif; background: var(--bg); color: var(--text-primary); min-height: 100vh; transition: background 0.3s; }
-  header { position: static; z-index: 100; background: var(--bg); padding: calc(1rem + env(safe-area-inset-top)) 1.25rem 0.75rem; }
+  header { position: sticky; top: 0; z-index: 100; background: var(--bg); padding: calc(1rem + env(safe-area-inset-top)) 1.25rem 0.75rem; }
   .header-top { display: flex; align-items: center; justify-content: space-between; max-width: 1100px; margin: 0 auto; }
   .logo-wrap { cursor: pointer; user-select: none; -webkit-user-select: none; }
   .logo { font-family: 'Cormorant Garamond', serif; font-size: 27px; font-weight: 600; letter-spacing: 0.02em; line-height: 1.05; }
@@ -267,7 +267,7 @@
   .check-item { display: flex; gap: 0.65rem; align-items: flex-start; padding: 0.8rem 1.05rem; background: var(--bg-card-deep); border-radius: 16px; margin-bottom: 0.5rem; font-size: 13.5px; color: var(--text-secondary); position: relative; }
   .check-item input { width: auto; margin-top: 3px; accent-color: var(--accent); }
   .check-item.done span { text-decoration: line-through; opacity: 0.5; }
-  .bottom-nav { position: static; left: 0; right: 0; z-index: 500; background: var(--nav-bg); border-top: 1.5px solid var(--border); display: flex; justify-content: space-around; align-items: stretch; padding: 0.5rem 0.25rem 0.6rem; padding-bottom: max(0.6rem, env(safe-area-inset-bottom)); }
+  .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 500; background: var(--nav-bg); border-top: 1.5px solid var(--border); display: flex; justify-content: space-around; align-items: stretch; padding: 0.5rem 0.25rem 0.6rem; padding-bottom: max(0.6rem, env(safe-area-inset-bottom)); transform: translateZ(0); }
   .tab { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 0.3rem 0.35rem; cursor: pointer; border-radius: 14px; min-width: 42px; }
   .tab-icon { font-size: 21px; line-height: 1; font-family: "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif; filter: grayscale(0.35) opacity(0.75); transition: filter 0.15s, transform 0.15s; }
   .tab-label { font-size: 9.5px; letter-spacing: 0.04em; color: var(--text-muted); font-weight: 500; }
@@ -718,7 +718,7 @@
     <a href="https://www.tiktok.com/@auravibin" target="_blank" rel="noopener">TikTok</a>
     <a href="https://www.threads.net/@auravibin" target="_blank" rel="noopener">Threads</a>
   </div>
-  <div class="menu-copyright">© 2026 Aura Vibin · All rights reserved · build v102 (plain test)</div>
+  <div class="menu-copyright">© 2026 Aura Vibin · All rights reserved · build v103 (light test)</div>
 </div>
 <main>
 
@@ -2719,7 +2719,7 @@ function renderGloss() {
   const marks = getBookmarks();
   const list = GLOSSARY.filter(g =>
     (activeGlossCat === 'All' || g.category === activeGlossCat) &&
-    (g.term + ' ' + g.definition).toLowerCase().includes(q));
+    (g.term + ' ' + g.definition).toLowerCase().includes(q)).slice(0, 25); /* TEMP: DOM-weight test cap */
   document.getElementById('gloss-list').innerHTML = list.length ? list.map(g =>
     `<div class="gloss-item"><div class="gloss-term">${esc(g.term)}<span class="gloss-cat">${esc(g.category)}</span></div><div class="gloss-def">${esc(g.definition)}</div><button class="bookmark-btn ${marks.includes(g.term) ? 'saved' : ''}" onclick="toggleBookmark('${g.term.replace(/'/g, "\\'")}')">${marks.includes(g.term) ? '★' : '☆'}</button></div>`).join('')
     : '<p class="empty">No matching terms.</p>';
@@ -3797,7 +3797,7 @@ function renderMoonlight(){
     '<div class="filter-chip'+(moonlightFilter===c[0]?' active':'')+'" onclick="setMoonlightFilter(\''+c[0]+'\')">'+c[1]+'</div>').join('');
 
   let grid = '';
-  for (let m=0; m<12; m++){
+  for (let m=0; m<2; m++){ /* TEMP: DOM-weight test cap (normally 12) */
     const first = new Date(2027, m, 1).getDay();
     const days = new Date(2027, m+1, 0).getDate();
     let cells = dow.map(d => '<div class="ml-dow">'+d+'</div>').join('');
