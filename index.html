@@ -114,7 +114,7 @@
   [data-theme="dark"] { color-scheme: dark; }
   html { background: var(--bg); }
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { height: 100%; max-width: 100%; overflow: hidden; }
+  html, body { overflow-x: clip; max-width: 100%; }
   input, select, textarea { max-width: 100%; }
   input[type="date"], input[type="time"] { -webkit-appearance: none; appearance: none; min-width: 0; }
   table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
@@ -123,7 +123,7 @@
   pre, code { white-space: pre-wrap; overflow-wrap: anywhere; }
   .section { overflow-wrap: anywhere; }
   body { font-family: 'DM Sans', 'Noto Sans Symbols 2', 'Noto Sans Symbols', sans-serif; background: var(--bg); color: var(--text-primary); min-height: 100vh; transition: background 0.3s; }
-  header { position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: var(--bg); padding: calc(1rem + env(safe-area-inset-top)) 1.25rem 0.75rem; transform: translateZ(0); }
+  header { position: sticky; top: 0; z-index: 100; background: var(--bg); padding: calc(1rem + env(safe-area-inset-top)) 1.25rem 0.75rem; }
   .header-top { display: flex; align-items: center; justify-content: space-between; max-width: 1100px; margin: 0 auto; }
   .logo-wrap { cursor: pointer; user-select: none; -webkit-user-select: none; }
   .logo { font-family: 'Cormorant Garamond', serif; font-size: 27px; font-weight: 600; letter-spacing: 0.02em; line-height: 1.05; }
@@ -142,7 +142,7 @@
   .header-link { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-muted); cursor: pointer; white-space: nowrap; }
   .admin-link { display: none !important; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); cursor: pointer; }
   .admin-link.show { display: block !important; }
-  main { position: fixed; top: var(--hdr-h, 76px); bottom: 0; left: 0; right: 0; max-width: 1100px; margin: 0 auto; padding: 1.25rem 1.25rem 6rem; overflow-y: auto; overflow-x: clip; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  main { max-width: 1100px; margin: 0 auto; padding: 1.25rem 1.25rem 6rem; }
   .section { display: none; }
   .section.active { display: block; }
   @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
@@ -161,8 +161,6 @@
   .acc-head.open .acc-arrow { transform: rotate(180deg); }
   .acc-body { display: none; padding: 0.4rem 1.4rem 1.3rem; background: var(--bg-card); border: 1.5px solid var(--border); border-top: none; border-radius: 0 0 22px 22px; margin: 0 0 0.55rem; font-size: 14px; color: var(--text-secondary); line-height: 1.75; font-weight: 300; }
   .acc-body.open { display: block; }
-  /* Skip painting large diagrams until they scroll near the viewport — the Learn page has 20+ inline SVGs (500+ vectors) that otherwise all paint on every scroll frame. */
-  .acc-body svg { content-visibility: auto; contain-intrinsic-size: auto 260px; }
   .acc-body strong { color: var(--text-primary); font-weight: 500; }
   .acc-body table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin: 0.7rem 0; }
   .acc-body th, .acc-body td { overflow-wrap: normal; word-break: keep-all; hyphens: none; }
@@ -175,7 +173,7 @@
   .diagram { display: block; margin: 1.1rem auto; max-width: 100%; }
   .diagram text { font-family: 'DM Sans', sans-serif; }
   .pill { display: inline-block; padding: 4px 13px; border-radius: 999px; font-size: 10.5px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; margin: 0 4px 8px 0; background: var(--pill-bg); color: var(--pill-text); }
-  .gloss-item { padding: 1rem 1.35rem; border-bottom: 1.5px solid var(--border); display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; content-visibility: auto; contain-intrinsic-size: auto 70px; }
+  .gloss-item { padding: 1rem 1.35rem; border-bottom: 1.5px solid var(--border); display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; }
   .gloss-item:last-child { border-bottom: none; }
   .gloss-term { font-weight: 500; font-size: 14.5px; color: var(--text-primary); min-width: 150px; }
   .gloss-cat { font-size: 9.5px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); display: block; margin-top: 3px; font-weight: 500; opacity: 0.8; }
@@ -202,7 +200,7 @@
   .msg { padding: 0.9rem 1.15rem; border-radius: 16px; font-size: 13.5px; margin-top: 1rem; display: none; }
   .msg.ok { background: rgba(62,134,86,0.13); color: var(--success); display: block; }
   .msg.err { background: rgba(176,48,64,0.12); color: var(--danger); display: block; }
-  .sub-card { background: var(--bg-card); border: 1.5px solid var(--border); border-radius: 24px; padding: 1.3rem 1.45rem; margin-bottom: 0.85rem; content-visibility: auto; contain-intrinsic-size: auto 180px; }
+  .sub-card { background: var(--bg-card); border: 1.5px solid var(--border); border-radius: 24px; padding: 1.3rem 1.45rem; margin-bottom: 0.85rem; }
   .sub-meta { font-size: 11.5px; color: var(--text-muted); margin-bottom: 0.4rem; letter-spacing: 0.03em; }
   .sub-placements { font-size: 13px; color: var(--accent); margin: 0.4rem 0; font-weight: 500; }
   .plac-dignity { margin: 0.5rem 0 1rem; padding: 0.55rem 0.8rem; background: rgba(229,8,126,0.06); border-left: 3px solid var(--accent); border-radius: 8px; font-size: 13px; line-height: 1.5; }
@@ -234,7 +232,7 @@
   .fr-cols ul { margin: 0; padding-left: 1rem; }
   .fr-cols li { font-size: 12.5px; line-height: 1.5; margin-bottom: 0.25rem; }
   @media (max-width: 430px) { .fr-cols { grid-template-columns: 1fr; gap: 0.5rem; } }
-  .ml-month { content-visibility: auto; contain-intrinsic-size: auto 150px; }
+  .ml-month { }
   .prof-ages { line-height: 1.9; }
   .prof-ages span { display: inline-block; background: rgba(229,8,126,0.08); color: var(--accent); border-radius: 6px; padding: 1px 7px; margin: 2px 3px 2px 0; font-size: 12px; font-weight: 600; }
   .sub-story { font-size: 13.5px; color: var(--text-secondary); line-height: 1.7; font-weight: 300; }
@@ -279,7 +277,7 @@
   .card table td { padding: 0.5rem; border-bottom: 1px solid var(--border); vertical-align: top; color: var(--text-secondary); font-weight: 300; line-height: 1.5; }
   .card table tr:last-child td { border-bottom: none; }
   .card table td:first-child { font-weight: 500; color: var(--text-primary); }
-  .brand-img { display: block; width: 100%; max-width: 640px; margin: 0.9rem auto; border-radius: 20px; border: 1.5px solid var(--border); content-visibility: auto; contain-intrinsic-size: auto 320px; }
+  .brand-img { display: block; width: 100%; max-width: 640px; margin: 0.9rem auto; border-radius: 20px; border: 1.5px solid var(--border); }
   .img-caption { text-align: center; font-size: 10.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-muted); margin: -0.3rem 0 0.9rem; font-weight: 500; }
   .chart-form-box, .chart-row { background: var(--bg-card-deep); border-radius: 18px; padding: 1rem 1.1rem 1.2rem; margin-top: 0.7rem; position: relative; }
   .chart-form-box label, .chart-row label { margin-top: 0.7rem; }
@@ -505,7 +503,7 @@
   .rising-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 0.8rem; }
   .rising-grid img { width: 100%; border-radius: 14px; border: 1.5px solid var(--border); }
   .cheat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; margin-bottom: 0.9rem; }
-  .cheat-card { background: var(--bg-card); border: 1.5px solid var(--border); border-radius: 20px; padding: 1.1rem 1.15rem; content-visibility: auto; contain-intrinsic-size: auto 120px; }
+  .cheat-card { background: var(--bg-card); border: 1.5px solid var(--border); border-radius: 20px; padding: 1.1rem 1.15rem; }
   .cheat-card h4 { font-family: 'Cormorant Garamond', serif; font-size: 19px; font-weight: 600; margin-bottom: 0.15rem; }
   .cheat-card .signs { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); font-weight: 500; margin-bottom: 0.4rem; }
   .cheat-card p { font-size: 12.5px; color: var(--text-secondary); line-height: 1.6; font-weight: 300; }
@@ -2370,7 +2368,7 @@ setTimeout(hideSplash, 4000);
 // --- App-shell scrolling ---------------------------------------------------
 // <main> is the single scroll container (not <body>), so iOS home-screen apps
 // get hardware-accelerated, native-feeling scroll instead of heavy body scroll.
-function scrollMain(y){ const m = document.querySelector('main'); if (m) m.scrollTo(0, y||0); else window.scrollTo(0, y||0); }
+function scrollMain(y){ window.scrollTo(0, y||0); }
 function setHdrH(){ const h = document.querySelector('header'); if (h) document.documentElement.style.setProperty('--hdr-h', h.offsetHeight + 'px'); }
 window.addEventListener('load', () => { setHdrH(); setTimeout(setHdrH, 350); });
 window.addEventListener('resize', setHdrH);
