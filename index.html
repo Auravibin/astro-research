@@ -722,7 +722,7 @@
     <a href="https://www.tiktok.com/@auravibin" target="_blank" rel="noopener">TikTok</a>
     <a href="https://www.threads.net/@auravibin" target="_blank" rel="noopener">Threads</a>
   </div>
-  <div class="menu-copyright">© 2026 Aura Vibin · All rights reserved · build v124</div>
+  <div class="menu-copyright">© 2026 Aura Vibin · All rights reserved · build v125</div>
 </div>
 <main>
 
@@ -3660,15 +3660,6 @@ function renderGlowNote(scope) {
   const el = document.getElementById(map[scope]);
   if (!el) return;
   const d = new Date();
-  // Weekly: no auto reading. Show Aura's hand-written weekly read if present, else a placeholder.
-  if (scope==='week') {
-    const manual = WEEK_VIBE[weekKey(d)];
-    el.innerHTML = '<div class="glow-note-label">This week</div>' +
-      '<div class="glow-note-body">' + (manual ? manual :
-        'A reading for this week will appear here when Aura posts it — she writes these by hand at the start of each month. In the meantime, your Today and This Month reads have you covered. ✦') + '</div>';
-    const stale = document.getElementById('sky-list-week'); if (stale) stale.remove();
-    return;
-  }
   let s, e, dateLabel;
   if (scope==='today') {
     s = e = isoDay(d);
@@ -3682,10 +3673,13 @@ function renderGlowNote(scope) {
     const last = new Date(d.getFullYear(), d.getMonth()+1, 0);
     e = isoDay(last); dateLabel = d.toLocaleDateString('en-US',{month:'long',year:'numeric'});
   }
-  // ONE auto energy read (from the sky), then the what-shifts breakdown
-  const read = autoEnergyRead(scope, s, e);
-  el.innerHTML = '<div class="glow-note-label">' + dateLabel + '</div>' +
-    '<div class="glow-note-body">' + read + '</div>';
+  // ONE auto energy read (from the sky), then the what-shifts breakdown.
+  // Week has NO auto read — it shows Aura's hand-written weekly note only if she added one;
+  // otherwise the blurb area is simply empty. The sky breakdown below always renders.
+  const read = (scope==='week') ? (WEEK_VIBE[weekKey(d)] || '') : autoEnergyRead(scope, s, e);
+  el.innerHTML = read
+    ? ('<div class="glow-note-label">' + dateLabel + '</div><div class="glow-note-body">' + read + '</div>')
+    : '';
   // attach the categorized sky breakdown below (today gets it too now)
   let skyDiv = document.getElementById('sky-list-'+scope);
   if (!skyDiv) { skyDiv = document.createElement('div'); skyDiv.id='sky-list-'+scope; skyDiv.className='sky-events-list'; el.parentNode.insertBefore(skyDiv, el.nextSibling); }
@@ -3751,8 +3745,8 @@ const MONTH_VIBE = {
   '2026-12': "December opens with a Sagittarius New Moon on the 8th — a clean lungful of faith and fresh vision right before the year closes. Then mid-month the sky changes gears all at once: Saturn and Neptune both turn direct (the 10th and 12th), so the structures and dreams that stalled this autumn finally start moving forward again, while Jupiter slips retrograde in Leo, pulling your growth inward to be re-examined rather than chased. Venus in Scorpio keeps desire deep and a little obsessive, and once the Sun crosses into Capricorn at the Winter Solstice on the 21st, the mood sobers into ambition and long-game building. The month lands on a Cancer Full Moon on the 23rd — home, family and feeling lit all the way up, right as the holidays peak. Build quietly, feel fully, and let the year complete itself, babe."
 };
 // Weekly reads are written by hand (Aura adds them at the start of each month),
-// keyed by weekKey() e.g. '2026-W50'. Empty = a gentle placeholder shows instead.
-// There is no auto-generated weekly reading.
+// keyed by weekKey() e.g. '2026-W50'. If a week isn't listed, the blurb area is simply
+// empty — the sky breakdown (moons, ingresses, transits) still shows. No auto reading.
 const WEEK_VIBE = {
   // '2026-W50': "Your words for this week go here…",
 };
