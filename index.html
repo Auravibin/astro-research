@@ -243,6 +243,17 @@
   .prof-ages { line-height: 1.9; }
   .prof-ages span { display: inline-block; background: rgba(229,8,126,0.08); color: var(--accent); border-radius: 6px; padding: 1px 7px; margin: 2px 3px 2px 0; font-size: 12px; font-weight: 600; }
   .sub-story { font-size: 13.5px; color: var(--text-secondary); line-height: 1.7; font-weight: 300; }
+  /* Pattern Library — meaning-first card */
+  .lib-title { font-family: 'Cormorant Garamond', serif; font-size: 23px; font-weight: 600; line-height: 1.2; color: var(--text-primary); margin-bottom: 0.3rem; }
+  .lib-meta { font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.85rem; }
+  .lib-story { font-size: 14px; color: var(--text-secondary); line-height: 1.72; font-weight: 300; }
+  .lib-details { margin-top: 1rem; padding-top: 0.85rem; border-top: 1px solid var(--border); }
+  .lib-det-label { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold); font-weight: 600; margin-bottom: 0.5rem; }
+  .lib-placements { font-size: 13px; color: var(--text-muted); font-style: italic; line-height: 1.55; margin-bottom: 0.6rem; }
+  .lib-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .lib-tag { font-size: 11px; letter-spacing: 0.04em; padding: 3px 10px; border-radius: 20px; border: 1px solid var(--border-strong); color: var(--text-muted); cursor: pointer; transition: background 0.15s, color 0.15s, border-color 0.15s; }
+  .lib-tag:hover, .lib-tag:focus { background: var(--accent); color: #fff; border-color: var(--accent); outline: none; }
+  .lib-conf { display: inline-block; margin-top: 0.85rem; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; padding: 3px 11px; border-radius: 20px; font-weight: 500; }
   .note-entry { background: var(--bg-card); border: 1.5px solid var(--border); border-radius: 26px; padding: 1.6rem 1.5rem; margin-bottom: 1rem; }
   .note-entry h3 { font-family: 'Cormorant Garamond', serif; font-size: 24px; font-weight: 600; margin-bottom: 0.3rem; }
   .note-date { font-size: 10.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.7rem; font-weight: 500; }
@@ -722,7 +733,7 @@
     <a href="https://www.tiktok.com/@auravibin" target="_blank" rel="noopener">TikTok</a>
     <a href="https://www.threads.net/@auravibin" target="_blank" rel="noopener">Threads</a>
   </div>
-  <div class="menu-copyright">© 2026 Aura Vibin · All rights reserved · build v125</div>
+  <div class="menu-copyright">© 2026 Aura Vibin · All rights reserved · build v126</div>
 </div>
 <main>
 
@@ -5499,18 +5510,38 @@ function renderLibrary() {
 
   document.getElementById('lib-list').innerHTML = list.length ? list.map(function(s) {
     const t = s.tags || {};
-    const all = [].concat(t.planets || [], t.aspects || [], (t.houses || []).map(function(h) { return h + ' house'; }), t.context || []);
     const conf = t.confidence || '';
     const confClass = conf === 'Recurring' ? 'conf-recurring' : conf === 'Emerging' ? 'conf-emerging' : 'conf-single';
-    return '<div class="sub-card">' +
-      '<span class="pill">' + esc(s.event_category) + (s.event_other ? ' — ' + esc(s.event_other) : '') + '</span>' +
-      (conf ? '<span class="conf-pill ' + confClass + '">' + conf + '</span>' : '') +
-      '<div class="sub-meta">' + (s.show_name && s.display_name ? ((s.tags && s.tags.observed ? 'Observed by ' : 'Shared by ') + esc(s.display_name)) : 'Anonymous') +
-        (s.event_date ? ' · ' + new Date(s.event_date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) +
-          (s.event_date_end ? ' – ' + new Date(s.event_date_end + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : '') : '') + '</div>' +
-      (all.length ? '<div class="tag-row">' + all.map(function(x) { return '<span class="tag-pill">' + esc(x) + '</span>'; }).join('') + '</div>' : '') +
-      (s.placements ? '<div class="sub-placements">' + esc(s.placements) + '</div>' : '') +
-      '<div class="sub-story">' + esc(s.story) + '</div>' +
+    // meaning-first: human title leads, story next, chart detail (notation + tappable tags) below
+    const title = s.event_other ? s.event_other : s.event_category;
+    const catLabel = (s.event_other && s.event_category && s.event_category !== 'Other') ? s.event_category : '';
+    const who = (s.show_name && s.display_name) ? ((t.observed ? 'Observed by ' : 'Shared by ') + esc(s.display_name)) : 'Anonymous';
+    const dateTxt = s.event_date ? new Date(s.event_date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) +
+        (s.event_date_end ? ' – ' + new Date(s.event_date_end + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : '') : '';
+    const meta = [catLabel ? esc(catLabel) : '', who, dateTxt].filter(Boolean).join(' · ');
+    // each tag is tappable and adds itself to the live filter
+    const dimsOut = [['planets', t.planets || []], ['aspects', t.aspects || []], ['houses', t.houses || []], ['context', t.context || []]];
+    let chips = '';
+    dimsOut.forEach(function(pair) {
+      const dim = pair[0];
+      pair[1].forEach(function(v) {
+        const label = (dim === 'houses') ? (v + ' house') : v;
+        chips += '<span class="lib-tag" onclick="toggleTagFilter(\'' + dim + '\',\'' + v + '\')">' + esc(label) + '</span>';
+      });
+    });
+    const confMap = { Single: 'Single observation', Emerging: 'Emerging pattern', Recurring: 'Recurring pattern' };
+    const confTxt = conf ? (confMap[conf] || conf) : '';
+    return '<div class="sub-card lib-card">' +
+      '<div class="lib-title">' + esc(title) + '</div>' +
+      (meta ? '<div class="lib-meta">' + meta + '</div>' : '') +
+      '<div class="lib-story">' + esc(s.story) + '</div>' +
+      ((s.placements || chips) ?
+        '<div class="lib-details">' +
+          '<div class="lib-det-label">In the chart</div>' +
+          (s.placements ? '<div class="lib-placements">' + esc(s.placements) + '</div>' : '') +
+          (chips ? '<div class="lib-tags">' + chips + '</div>' : '') +
+        '</div>' : '') +
+      (confTxt ? '<div class="lib-conf ' + confClass + '">' + esc(confTxt) + '</div>' : '') +
       '</div>';
   }).join('') : '<p class="empty">Nothing matches this combination yet. Try loosening a filter — the archive is still growing.</p>';
 }
