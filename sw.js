@@ -1,4 +1,4 @@
-const CACHE = 'solstere-v126';
+const CACHE = 'solstere-v128';
 
 // Precache the home-screen icons so iOS/Android always have the star instantly
 // (prevents the fallback "S" icon when the network is slow at install time).
