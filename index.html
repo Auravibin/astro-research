@@ -742,7 +742,7 @@
     <a href="https://www.tiktok.com/@auravibin" target="_blank" rel="noopener">TikTok</a>
     <a href="https://www.threads.net/@auravibin" target="_blank" rel="noopener">Threads</a>
   </div>
-  <div class="menu-copyright">© 2026 Aura Vibin · All rights reserved · build v131</div>
+  <div class="menu-copyright">© 2026 Aura Vibin · All rights reserved · build v132</div>
 </div>
 <main>
 
@@ -4526,8 +4526,14 @@ function moonSign(date) {
   return MOON_SIGNS[Math.floor(moonLongitude(date) / 30) % 12];
 }
 
-// Moon phase: 0=new, 0.5=full. Returns {name, illum, emoji}.
-function moonPhase(date) {
+// Accurate principal phases (New / First Quarter / Full / Third Quarter) as UTC epoch ms,
+// computed from the Swiss Ephemeris. Quarter days land on the correct LOCAL date for any viewer.
+const LUNAR_PHASES=[[1788508272110,"T"],[1789097221053,"N"],[1789764230171,"Q"],[1790441341115,"F"],[1791033904651,"T"],[1791647406943,"N"],[1792339961492,"Q"],[1792987907273,"F"],[1793564908249,"T"],[1794207727100,"N"],[1794916067342,"Q"],[1795532016208,"F"],[1796105319528,"T"],[1796777511281,"N"],[1797486159081,"Q"],[1798075696414,"F"],[1798657169431,"T"],[1799353465428,"N"],[1800045272659,"Q"],[1800620241638,"F"],[1801220129003,"T"],[1801929369192,"N"],[1802591910051,"Q"],[1803165818186,"F"],[1803791791463,"T"],[1804498169747,"N"],[1805127911440,"Q"],[1805712228510,"F"],[1806368038573,"T"],[1807055468789,"N"],[1807656999628,"Q"],[1808260031102,"F"],[1808943472366,"T"],[1809601117369,"N"],[1810183433975,"Q"],[1810810741567,"F"],[1811512675588,"T"],[1812138021334,"N"],[1812711366804,"Q"],[1813365860256,"F"],[1814072061869,"T"],[1814670124372,"N"],[1815244739989,"Q"],[1815925496225,"F"],[1816620895209,"T"],[1817201113311,"N"],[1817787251429,"Q"],[1818487722664,"F"],[1819160841078,"T"],[1819734071800,"N"],[1820341879587,"Q"],[1821049412312,"F"],[1821694827969,"T"],[1822271765836,"N"],[1822909643688,"Q"],[1823608018889,"F"],[1824226151573,"T"],[1824816994771,"N"],[1825487998445,"Q"],[1826162754871,"F"],[1826758094598,"T"],[1827372266413,"N"],[1828070526541,"Q"],[1828714129850,"F"],[1829293853939,"T"],[1829938339743,"N"],[1830649229108,"Q"],[1831262586692,"F"],[1831836357045,"T"],[1832512351829,"N"],[1833217830782,"Q"],[1833807825861,"F"],[1834387680541,"T"],[1835087845919,"N"]];
+const _PH_NAME={N:'New Moon',Q:'First Quarter',F:'Full Moon',T:'Last Quarter'};
+const _PH_ELONG={N:0,Q:90,F:180,T:270};
+const _PH_EMOJI={'New Moon':'🌑','First Quarter':'🌓','Full Moon':'🌕','Last Quarter':'🌗','Waxing Crescent':'🌒','Waxing Gibbous':'🌔','Waning Gibbous':'🌖','Waning Crescent':'🌘'};
+// Rough fallback for dates outside the accurate table.
+function moonPhaseApprox(date){
   const d = julian(date) - 2451550.1;
   const phase = ((d / 29.530588853) % 1 + 1) % 1;
   const illum = Math.round((1 - Math.cos(2 * Math.PI * phase)) / 2 * 100);
@@ -4541,6 +4547,26 @@ function moonPhase(date) {
   else if (phase < 0.78) { name = 'Last Quarter'; emoji = '🌗'; }
   else { name = 'Waning Crescent'; emoji = '🌘'; }
   return { name, illum, emoji, phase };
+}
+// Moon phase: 0=new, .25=first quarter, .5=full, .75=third quarter. Returns {name, illum, emoji, phase}.
+function moonPhase(date){
+  const t = date.getTime(); const LP = LUNAR_PHASES;
+  if (!LP.length || t < LP[0][0] || t >= LP[LP.length-1][0]) return moonPhaseApprox(date);
+  let i = 0; while (i < LP.length-1 && !(t >= LP[i][0] && t < LP[i+1][0])) i++;
+  const a = LP[i], b = LP[i+1];
+  const frac = (t - a[0]) / (b[0] - a[0]);
+  const elong = ((_PH_ELONG[a[1]] + 90*frac) % 360 + 360) % 360;
+  const phase = elong/360;
+  const illum = Math.round((1 - Math.cos(2*Math.PI*phase)) / 2 * 100);
+  const sameDay = ms => { const p=new Date(ms); return p.getFullYear()===date.getFullYear() && p.getMonth()===date.getMonth() && p.getDate()===date.getDate(); };
+  let name;
+  if (sameDay(a[0])) name = _PH_NAME[a[1]];
+  else if (sameDay(b[0])) name = _PH_NAME[b[1]];
+  else if (elong < 90) name = 'Waxing Crescent';
+  else if (elong < 180) name = 'Waxing Gibbous';
+  else if (elong < 270) name = 'Waning Gibbous';
+  else name = 'Waning Crescent';
+  return { name, illum, emoji: _PH_EMOJI[name], phase };
 }
 
 const PHASE_WORDS = {
