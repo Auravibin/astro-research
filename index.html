@@ -742,7 +742,7 @@
     <a href="https://www.tiktok.com/@auravibin" target="_blank" rel="noopener">TikTok</a>
     <a href="https://www.threads.net/@auravibin" target="_blank" rel="noopener">Threads</a>
   </div>
-  <div class="menu-copyright">© 2026 Aura Vibin · All rights reserved · build v132</div>
+  <div class="menu-copyright">© 2026 Aura Vibin · All rights reserved · build v133</div>
 </div>
 <main>
 
@@ -3750,10 +3750,12 @@ function skyEventsInRange(startISO, endISO, title) {
   const upcoming = RETRO_PERIODS.filter(r => r.start > endISO && r.start <= horizonISO);
 
   const shadowNote = (r) => {
-    // pre-shadow ~ up to 2 weeks before start; post-shadow ~ 2-3 weeks after end
-    const pre = new Date(new Date(r.start).getTime() - 18*86400000);
-    const post = new Date(new Date(r.end).getTime() + 20*86400000);
-    return '<div class="sky-shadow">pre-shadow from ~'+fmtDate(isoDay(pre))+' · post-shadow through ~'+fmtDate(isoDay(post))+'</div>';
+    // Accurate degree-based shadow dates (r.pre/r.post) when available; otherwise a rough estimate.
+    const ex = !!(r.pre && r.post);
+    const pre = r.pre || isoDay(new Date(new Date(r.start).getTime() - 18*86400000));
+    const post = r.post || isoDay(new Date(new Date(r.end).getTime() + 20*86400000));
+    const t = ex ? '' : '~';
+    return '<div class="sky-shadow">pre-shadow from '+t+fmtDate(pre)+' · post-shadow through '+t+fmtDate(post)+'</div>';
   };
 
   if (activeRetro.length) {
@@ -4196,9 +4198,11 @@ function renderRetrogrades(){
   const active = activeRetrogrades(todayISO).slice().sort((a,b)=> a.end < b.end ? -1 : 1);
   const upcoming = RETRO_PERIODS.filter(r => r.start > todayISO).slice().sort((a,b)=> a.start < b.start ? -1 : 1);
   const shadow = (r) => {
-    const pre = isoDay(new Date(new Date(r.start).getTime() - 18*86400000));
-    const post = isoDay(new Date(new Date(r.end).getTime() + 20*86400000));
-    return '<div class="sky-shadow">pre-shadow from ~'+fmtDate(pre)+' · post-shadow through ~'+fmtDate(post)+'</div>';
+    const ex = !!(r.pre && r.post);
+    const pre = r.pre || isoDay(new Date(new Date(r.start).getTime() - 18*86400000));
+    const post = r.post || isoDay(new Date(new Date(r.end).getTime() + 20*86400000));
+    const t = ex ? '' : '~';
+    return '<div class="sky-shadow">pre-shadow from '+t+fmtDate(pre)+' · post-shadow through '+t+fmtDate(post)+'</div>';
   };
   const card = (r, verb) => '<div class="sky-row"><span class="sky-event"><span class="astro-glyph">'+glyph(r.body)+'</span> '+esc(r.body)+' '+verb+' '+esc(r.sign)+'<div class="sky-range">'+fmtDateY(r.start)+' — '+fmtDateY(r.end)+'</div>'+shadow(r)+'</span></div>';
   let out = '<div class="sky-title-lg">℞ Retrogrades</div>' +
@@ -4625,25 +4629,25 @@ function glyphify(text) {
 
 // Retrograde periods (start -> end) so tabs can show "until X". Times Eastern.
 const RETRO_PERIODS = [
-  {body:'Mercury', sign:'Pisces', start:'2026-02-26', end:'2026-03-20'},
-  {body:'Mercury', sign:'Cancer', start:'2026-06-29', end:'2026-07-23'},
-  {body:'Mercury', sign:'Scorpio', start:'2026-10-24', end:'2026-11-13'},
-  {body:'Venus', sign:'Scorpio', start:'2026-10-03', end:'2026-11-13'},
-  {body:'Jupiter', sign:'Leo', start:'2026-12-12', end:'2027-04-12'},
-  {body:'Saturn', sign:'Aries', start:'2026-07-26', end:'2026-12-10'},
-  {body:'Uranus', sign:'Gemini', start:'2026-09-10', end:'2027-02-08'},
-  {body:'Neptune', sign:'Aries', start:'2026-07-07', end:'2026-12-12'},
-  {body:'Pluto', sign:'Aquarius', start:'2026-05-06', end:'2026-10-15'},
+  {body:'Mercury', sign:'Pisces', start:'2026-02-26', end:'2026-03-20', pre:'2026-02-11', post:'2026-04-09'},
+  {body:'Mercury', sign:'Cancer', start:'2026-06-29', end:'2026-07-23', pre:'2026-06-12', post:'2026-08-06'},
+  {body:'Mercury', sign:'Scorpio', start:'2026-10-24', end:'2026-11-13', pre:'2026-10-04', post:'2026-11-30'},
+  {body:'Venus', sign:'Scorpio', start:'2026-10-03', end:'2026-11-13', pre:'2026-08-31', post:'2026-12-15'},
+  {body:'Jupiter', sign:'Leo', start:'2026-12-12', end:'2027-04-12', pre:'2026-09-17', post:'2027-07-11'},
+  {body:'Saturn', sign:'Aries', start:'2026-07-26', end:'2026-12-10', pre:'2026-04-20', post:'2027-03-15'},
+  {body:'Uranus', sign:'Gemini', start:'2026-09-10', end:'2027-02-08', pre:'2026-05-25', post:'2027-05-25'},
+  {body:'Neptune', sign:'Aries', start:'2026-07-07', end:'2026-12-12', pre:'2026-03-16', post:'2027-04-02'},
+  {body:'Pluto', sign:'Aquarius', start:'2026-05-06', end:'2026-10-15', pre:'2026-01-12', post:'2027-02-06'},
   {body:'Chiron', sign:'Taurus', start:'2026-08-03', end:'2027-01-06'},
-  {body:'Mars', sign:'Virgo', start:'2027-01-10', end:'2027-04-01'},
-  {body:'Mercury', sign:'Pisces', start:'2027-02-09', end:'2027-03-03'},
-  {body:'Mercury', sign:'Cancer', start:'2027-06-10', end:'2027-07-04'},
-  {body:'Mercury', sign:'Scorpio', start:'2027-10-07', end:'2027-10-28'},
-  {body:'Pluto', sign:'Aquarius', start:'2027-05-08', end:'2027-10-17'},
-  {body:'Neptune', sign:'Aries', start:'2027-07-09', end:'2027-12-15'},
-  {body:'Saturn', sign:'Aries', start:'2027-08-09', end:'2027-12-23'},
+  {body:'Mars', sign:'Virgo', start:'2027-01-10', end:'2027-04-01', pre:'2026-11-05', post:'2027-06-07'},
+  {body:'Mercury', sign:'Pisces', start:'2027-02-09', end:'2027-03-03', pre:'2027-01-25', post:'2027-03-23'},
+  {body:'Mercury', sign:'Cancer', start:'2027-06-10', end:'2027-07-04', pre:'2027-05-26', post:'2027-07-19'},
+  {body:'Mercury', sign:'Scorpio', start:'2027-10-07', end:'2027-10-28', pre:'2027-09-17', post:'2027-11-13'},
+  {body:'Pluto', sign:'Aquarius', start:'2027-05-08', end:'2027-10-17', pre:'2027-01-13', post:'2028-02-09'},
+  {body:'Neptune', sign:'Aries', start:'2027-07-09', end:'2027-12-15', pre:'2027-03-18', post:'2028-04-04'},
+  {body:'Saturn', sign:'Aries', start:'2027-08-09', end:'2027-12-23', pre:'2027-05-04', post:'2028-03-27'},
   {body:'Chiron', sign:'Taurus', start:'2027-08-07', end:'2028-01-10'},
-  {body:'Uranus', sign:'Gemini', start:'2027-09-15', end:'2028-02-12'},
+  {body:'Uranus', sign:'Gemini', start:'2027-09-15', end:'2028-02-12', pre:'2027-05-29', post:'2028-05-29'},
 ];
 function activeRetrogrades(isoDate) {
   return RETRO_PERIODS.filter(r => isoDate >= r.start && isoDate <= r.end);
