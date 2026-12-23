@@ -742,7 +742,7 @@
     <a href="https://www.tiktok.com/@auravibin" target="_blank" rel="noopener">TikTok</a>
     <a href="https://www.threads.net/@auravibin" target="_blank" rel="noopener">Threads</a>
   </div>
-  <div class="menu-copyright">© 2026 Aura Vibin · All rights reserved · build v133</div>
+  <div class="menu-copyright">© 2026 Aura Vibin · All rights reserved · build v134</div>
 </div>
 <main>
 
@@ -3474,9 +3474,9 @@ function seedRand(str) {
 // figure out the most significant event for a given date + its theme/sign
 function skyEvent(date) {
   const ph = moonPhase(date);
-  const sign = moonSign(date);
-  // check hand-entered sky data for an exact eclipse / moon on this day
   const iso = isoDay(date);
+  const sign = moonSignForDay(iso, date);
+  // check hand-entered sky data for an exact eclipse / moon on this day
   const moons = (SKY_DATA.moons||[]).filter(m => m.key === iso);
   const eclipse = moons.find(m => /eclipse/i.test(m.title||''));
   if (eclipse) return { theme:'eclipse', sign, label:eclipse.title };
@@ -3641,7 +3641,7 @@ function vocMonthList(startISO){
 
 function autoEnergyRead(scope, startISO, endISO) {
   const d = new Date();
-  const ph = moonPhase(d); const sign = moonSign(d);
+  const ph = moonPhase(d); const sign = moonSignForDay(isoDay(d), d);
   const el = SIGN_ELEMENT[sign] || '';
   if (scope==='today') {
     let base = 'The Moon is ' + ph.name.toLowerCase() + ' in ' + sign + ' \u2014 ' + (PHASE_ENERGY[ph.name] || ELEMENT_MOOD[el] || '') + '.';
@@ -4529,6 +4529,16 @@ function moonLongitude(date) {
 function moonSign(date) {
   return MOON_SIGNS[Math.floor(moonLongitude(date) / 30) % 12];
 }
+// The Moon's sign to show for a whole day. If the day carries a New/Full Moon event, use THAT
+// event's sign — the phase's sign is where the Moon is at the exact phase moment, not at noon
+// (e.g. a Cancer Full Moon on a day the Moon only enters Cancer mid-day shouldn't read "in Gemini").
+function moonSignForDay(k, dateObj) {
+  try {
+    const ev = (SKY_EVENTS[k] || []).find(e => e.kind === 'moon' && e.sign && /new|full/i.test(e.note || ''));
+    if (ev && ev.sign) return ev.sign;
+  } catch (e) {}
+  return moonSign(dateObj || new Date(k + 'T12:00:00'));
+}
 
 // Accurate principal phases (New / First Quarter / Full / Third Quarter) as UTC epoch ms,
 // computed from the Swiss Ephemeris. Quarter days land on the correct LOCAL date for any viewer.
@@ -5106,7 +5116,7 @@ function flowOpenDay(k) {
   document.getElementById('flow-modal-title').textContent = flowDate.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
   const moonEl = document.getElementById('flow-modal-moon');
   if (moonEl) {
-    const ph = moonPhase(flowDate); const sign = moonSign(flowDate);
+    const ph = moonPhase(flowDate); const sign = moonSignForDay(k, flowDate);
     let folk = '';
     if (typeof FULL_MOON_NAMES !== 'undefined' && FULL_MOON_NAMES[k]) {
       const eclev = (SKY_EVENTS[k]||[]).find(e => e.kind==='moon' && (e.portal || /eclipse/i.test(e.note||'')));
