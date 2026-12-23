@@ -235,6 +235,10 @@
   .voc-empty { margin-top: 0.3rem; font-size: 13px; font-style: italic; color: var(--text-muted); line-height: 1.6; }
   .voc-empty em { font-style: normal; color: var(--accent); }
   .voc-m-foot em { font-style: normal; color: var(--accent); }
+  .fr-signpick { margin-top: 0.9rem; padding: 0.75rem 0.9rem; background: rgba(138,109,158,0.1); border: 1px solid var(--border); border-radius: 13px; font-size: 13px; line-height: 1.5; color: var(--text-secondary); }
+  .fr-signpick-btns { display: flex; gap: 0.5rem; margin-top: 0.6rem; }
+  .fr-sign-btn { flex: 1; font-family: inherit; font-size: 13.5px; padding: 0.55rem; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--bg-card); color: var(--text-secondary); cursor: pointer; transition: background 0.15s, color 0.15s, border-color 0.15s; }
+  .fr-sign-btn.on { background: var(--accent); color: #fff; border-color: var(--accent); }
   .flow-reading { margin-top: 0.9rem; padding: 0.9rem 1rem; background: linear-gradient(135deg, rgba(229,8,126,0.06), rgba(138,109,158,0.09)); border: 1px solid var(--border); border-radius: 14px; }
   .fr-intro { font-size: 12.5px; font-style: italic; color: var(--text-muted); line-height: 1.55; margin-bottom: 0.6rem; }
   .fr-title { font-family: 'Cormorant Garamond', serif; font-size: 18px; color: var(--text-primary); margin-bottom: 0.25rem; }
@@ -742,7 +746,7 @@
     <a href="https://www.tiktok.com/@auravibin" target="_blank" rel="noopener">TikTok</a>
     <a href="https://www.threads.net/@auravibin" target="_blank" rel="noopener">Threads</a>
   </div>
-  <div class="menu-copyright">© 2026 Aura Vibin · All rights reserved · build v134</div>
+  <div class="menu-copyright">© 2026 Aura Vibin · All rights reserved · build v135</div>
 </div>
 <main>
 
@@ -4922,9 +4926,9 @@ const PHASE_FLOW = {
   full:{color:"Red Moon",arch:"the Crone",text:"Bleeding on the <strong>Full Moon</strong> is the Crone cycle — spiritual and sensual energy run high and your power turns outward. A potent time to manifest, to step into your wisdom, and to pour into others from a full cup."},
   waning:{color:"Purple Moon",arch:"the Hermit",text:"Bleeding while the Moon shrinks from light to dark is the <strong>Hermit</strong> — deep healing and soul renewal. This is the true rest. Cocoon, protect your energy, lean all the way into self-care, and let the quiet do its work."}
 };
-function flowReading(date){
+function flowReading(date, signOverride){
   try {
-    const sign = moonSign(date); const mp = moonPhase(date); const ph = mp.name;
+    const sign = signOverride || moonSignForDay(isoDay(date), date); const mp = moonPhase(date); const ph = mp.name;
     const sf = SIGN_FLOW[sign]; if (!sf) return '';
     // Honour the actual sky: within ~2 days of the exact New/Full moon, the energy still reads as New/Full even though it's technically waxing/waning.
     const W = 2/29.530588853, frac = mp.phase;
@@ -4948,6 +4952,17 @@ function flowReading(date){
       + '<div><div class="fr-h">Ease off</div><ul>'+li(sf.avoid)+'</ul></div></div></div>';
   } catch(e){ return ''; }
 }
+// On a day the Moon changes sign, bleeding could fall under either sign — offer the choice.
+function daySignOptions(k){
+  try {
+    const ev = (SKY_EVENTS[k] || []).find(e => e.kind==='moonsign' && e.sign);
+    if (!ev) return null;
+    const ci = MOON_SIGNS.indexOf(ev.sign);
+    if (ci < 0) return null;
+    return { before: MOON_SIGNS[(ci+11)%12], after: ev.sign, time: ev.time || '' };
+  } catch(e){ return null; }
+}
+function setFlowSign(s){ const k = flowKey(flowDate); FLOW[k] = Object.assign({}, FLOW[k], {flowSign:s}); renderEnergyRow(); }
 
 function renderEnergyRow() {
   const k = flowKey(flowDate);
@@ -4960,7 +4975,23 @@ function renderEnergyRow() {
     '<div class="mood-chip ' + ((entry.moves||[]).includes(m) ? 'active' : '') + '" onclick="toggleFlowTag(\'moves\',\'' + m + '\')">' + m + '</div>').join('');
   document.getElementById('period-row').innerHTML = PERIOD_WORDS.map(m =>
     '<div class="mood-chip ' + ((entry.period||[]).includes(m) ? 'active' : '') + '" onclick="toggleFlowTag(\'period\',\'' + m + '\')">' + m + '</div>').join('');
-  var _fr=document.getElementById('flow-reading'); if(_fr) _fr.innerHTML = ((entry.period||[]).includes('Period')) ? flowReading(flowDate) : '';
+  var _fr=document.getElementById('flow-reading');
+  if(_fr){
+    if((entry.period||[]).includes('Period')){
+      const opt = daySignOptions(k);
+      let useSign = entry.flowSign || moonSignForDay(k, flowDate);
+      let chooser = '';
+      if(opt){
+        if(useSign!==opt.before && useSign!==opt.after) useSign = moonSignForDay(k, flowDate);
+        chooser = '<div class="fr-signpick">The Moon shifts from <strong>'+opt.before+'</strong> to <strong>'+opt.after+'</strong> this day'+(opt.time?' (at '+opt.time+' ET)':'')+' — which sign were you bleeding under?'
+          + '<div class="fr-signpick-btns">'
+          + '<button class="fr-sign-btn'+(useSign===opt.before?' on':'')+'" onclick="setFlowSign(\''+opt.before+'\')">'+opt.before+'</button>'
+          + '<button class="fr-sign-btn'+(useSign===opt.after?' on':'')+'" onclick="setFlowSign(\''+opt.after+'\')">'+opt.after+'</button>'
+          + '</div></div>';
+      }
+      _fr.innerHTML = chooser + flowReading(flowDate, useSign);
+    } else { _fr.innerHTML = ''; }
+  }
   document.getElementById('flow-note').value = entry.note || '';
   document.getElementById('flow-date-label').textContent = flowDate.toLocaleDateString('en-US', { weekday:'long', month:'short', day:'numeric' });
 }
@@ -4987,7 +5018,7 @@ function saveFlow() {
   const ph = moonPhase(flowDate);
   const entry = Object.assign({}, FLOW[k], {
     note: document.getElementById('flow-note').value.trim(),
-    phase: ph.name, sign: moonSign(flowDate), date: k
+    phase: ph.name, sign: (FLOW[k] && FLOW[k].flowSign) || moonSignForDay(k, flowDate), date: k
   });
   const empty = !entry.energy && !(entry.moods&&entry.moods.length) && !(entry.moves&&entry.moves.length) && !(entry.period&&entry.period.length) && !entry.note;
   if (empty) { delete FLOW[k]; }
