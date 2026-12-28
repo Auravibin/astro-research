@@ -746,7 +746,7 @@
     <a href="https://www.tiktok.com/@auravibin" target="_blank" rel="noopener">TikTok</a>
     <a href="https://www.threads.net/@auravibin" target="_blank" rel="noopener">Threads</a>
   </div>
-  <div class="menu-copyright">© 2026 Aura Vibin · All rights reserved · build v135</div>
+  <div class="menu-copyright">© 2026 Aura Vibin · All rights reserved · build v136</div>
 </div>
 <main>
 
@@ -3918,7 +3918,18 @@ function moonlights2027(){
   });
   return out;
 }
+// Exact Moon degree-in-sign at each 2027 lunation's syzygy instant, from the Swiss Ephemeris.
+// Hardcoded because the lightweight moonLongitude() approximation drifts up to ~1.6° and can
+// tip a late-sign Moon across a degree/sign boundary (e.g. a 29° Scorpio Full Moon reading 0°).
+const LUN_DEG_2027 = {
+  '2027-01-07':17, '2027-01-22':2,  '2027-02-06':17, '2027-02-20':2,  '2027-03-08':17,
+  '2027-03-22':1,  '2027-04-06':16, '2027-04-20':0,  '2027-05-06':15, '2027-05-20':29,
+  '2027-06-04':13, '2027-06-18':27, '2027-07-03':11, '2027-07-18':25, '2027-08-02':9,
+  '2027-08-17':24, '2027-08-31':8,  '2027-09-15':22, '2027-09-29':6,  '2027-10-15':21,
+  '2027-10-29':5,  '2027-11-13':21, '2027-11-27':5,  '2027-12-13':21, '2027-12-27':5
+};
 function lunDegree(iso, time){
+  if (LUN_DEG_2027[iso] != null) return LUN_DEG_2027[iso];
   let d = new Date(iso + 'T12:00:00');
   if (time){ const m = time.match(/(\d+):(\d+)\s*(AM|PM)/i); if (m){ let h = (+m[1]) % 12; if (/PM/i.test(m[3])) h += 12; d = new Date(iso + 'T' + String(h).padStart(2,'0') + ':' + m[2] + ':00'); } }
   return ((Math.floor(moonLongitude(d)) % 30) + 30) % 30;
