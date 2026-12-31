@@ -746,7 +746,7 @@
     <a href="https://www.tiktok.com/@auravibin" target="_blank" rel="noopener">TikTok</a>
     <a href="https://www.threads.net/@auravibin" target="_blank" rel="noopener">Threads</a>
   </div>
-  <div class="menu-copyright">© 2026 Aura Vibin · All rights reserved · build v136</div>
+  <div class="menu-copyright">© 2026 Aura Vibin · All rights reserved · build v137</div>
 </div>
 <main>
 
@@ -4544,6 +4544,20 @@ function moonLongitude(date) {
 function moonSign(date) {
   return MOON_SIGNS[Math.floor(moonLongitude(date) / 30) % 12];
 }
+// Authoritative Moon sign for a day: the sign of the most recent Moon ingress on or before that
+// day. Used in place of the lightweight moonLongitude() formula, which can read the previous sign
+// near a boundary (e.g. at local midnight) and show the wrong glyph on the calendar.
+function moonSignByIngress(k) {
+  let best = null, bestD = '';
+  for (const d in SKY_EVENTS) {
+    if (d > k || d < bestD) continue;
+    const evs = SKY_EVENTS[d] || [];
+    for (let i = 0; i < evs.length; i++) {
+      if (evs[i].kind === 'moonsign' && evs[i].sign) { bestD = d; best = evs[i].sign; }
+    }
+  }
+  return best;
+}
 // The Moon's sign to show for a whole day. If the day carries a New/Full Moon event, use THAT
 // event's sign — the phase's sign is where the Moon is at the exact phase moment, not at noon
 // (e.g. a Cancer Full Moon on a day the Moon only enters Cancer mid-day shouldn't read "in Gemini").
@@ -4552,6 +4566,10 @@ function moonSignForDay(k, dateObj) {
     const ev = (SKY_EVENTS[k] || []).find(e => e.kind === 'moon' && e.sign && /new|full/i.test(e.note || ''));
     if (ev && ev.sign) return ev.sign;
   } catch (e) {}
+  // On days with no ingress the Moon is in one sign all day — take it from the ingress data,
+  // not the approximate formula (which can slip to the prior sign near a boundary).
+  const hasIngress = (SKY_EVENTS[k] || []).some(e => e.kind === 'moonsign');
+  if (!hasIngress) { const bi = moonSignByIngress(k); if (bi) return bi; }
   return moonSign(dateObj || new Date(k + 'T12:00:00'));
 }
 
@@ -4708,7 +4726,7 @@ function cellMoonSign(k, dd) {
     return '<div class="cal-signs"><span class="astro-glyph">'+glyph(prev)+'</span><span class="astro-glyph">'+glyph(change.sign)+'</span></div>' +
            (change.time?'<div class="cal-signtime">'+esc(change.time)+'</div>':'');
   }
-  const sign = moonSign(dd);
+  const sign = moonSignByIngress(k) || moonSign(dd);
   return '<div class="cal-signs"><span class="astro-glyph">'+glyph(sign)+'</span></div>';
 }
 
