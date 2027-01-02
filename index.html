@@ -746,7 +746,7 @@
     <a href="https://www.tiktok.com/@auravibin" target="_blank" rel="noopener">TikTok</a>
     <a href="https://www.threads.net/@auravibin" target="_blank" rel="noopener">Threads</a>
   </div>
-  <div class="menu-copyright">© 2026 Aura Vibin · All rights reserved · build v139</div>
+  <div class="menu-copyright">© 2026 Aura Vibin · All rights reserved · build v140</div>
 </div>
 <main>
 
@@ -3856,7 +3856,7 @@ const ASPECT_GLYPH = {
   quintile:'Q', biquintile:'bQ'
 };
 function aspGlyph(a){ if(!a) return ''; const g = ASPECT_GLYPH[String(a).toLowerCase().trim()]; return g ? ' <span class="astro-glyph">'+g+'</span>' : ''; }
-function aspectTxt(e){ return e.note ? e.note : ((e.body||'')+' '+(e.aspect||'')+(e.sign?' '+e.sign:'')); }
+function aspectTxt(e){ return e.note ? e.note : ((e.body||'')+(e.sign?(' in '+e.sign):'')); }
 
 // Monthly vibe — a real read of the month, keyed by YYYY-MM. Months not listed
 // here fall back to the automatic "X moons, Y sign changes" summary, so this
@@ -4799,7 +4799,7 @@ function dayEventsFull(k) {
     else if (e.kind==='moon') txt = e.note || ('Moon in '+(e.sign||''));
     else if (e.kind==='retro') txt = (e.note|| ((e.body||'')+' goes retrograde'));
     else if (e.kind==='station') txt = e.note || ((e.body||'')+' stations');
-    else if (e.kind==='aspect') txt = (e.body||'')+' '+(e.aspect||'')+' '+(e.sign||'');
+    else if (e.kind==='aspect') txt = e.note || ((e.body||'')+(e.sign?(' in '+e.sign):''));
     else txt = e.note||'';
     return '<div class="day-sky-row">'+ (e.time?'<span class="day-sky-time">'+esc(e.time)+'</span>':'') + '<span>'+esc(txt)+'</span></div>';
   }).join('');
